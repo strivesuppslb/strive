@@ -1,0 +1,7 @@
+packages:
+  - "apps/strive"
+  - "packages/*"
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

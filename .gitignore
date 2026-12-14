@@ -1,0 +1,13 @@
+node_modules
+.next
+.turbo
+.vercel
+dist
+.env
+.env*.local
+.DS_Store
+supabase/.temp
+supabase/.branches
+apps/yasmina/
+yasmina-site/
+supabase/migrations/*yasmina*.sql

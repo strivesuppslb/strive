@@ -1,0 +1,10 @@
+{
+  "name": "strive",
+  "private": true,
+  "packageManager": "pnpm@12.5.1",
+  "scripts": {
+    "dev": "pnpm --filter strive dev",
+    "build": "pnpm --filter strive build",
+    "lint": "pnpm --filter strive lint"
+  }
+}

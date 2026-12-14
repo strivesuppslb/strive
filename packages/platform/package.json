@@ -1,0 +1,47 @@
+{
+  "name": "@repo/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./root": "./src/root.tsx",
+    "./browser": "./src/supabase/browser.ts",
+    "./server": "./src/supabase/server.ts",
+    "./admin": "./src/supabase/admin.ts",
+    "./config": "./src/config.ts",
+    "./data": "./src/data.ts",
+    "./preview": "./src/preview.ts",
+    "./proxy": "./src/proxy.ts",
+    "./cart": "./src/cart.tsx",
+    "./actions/store": "./src/actions/store.ts",
+    "./actions/admin": "./src/actions/admin.ts",
+    "./actions/account": "./src/actions/account.ts",
+    "./actions/auth": "./src/actions/auth.ts",
+    "./phone-field": "./src/phone-field.tsx",
+    "./send-verification": "./src/send-verification.ts",
+    "./account": "./src/account-screen.tsx",
+    "./account-nav": "./src/account-nav.tsx",
+    "./menu-search": "./src/menu-search.tsx",
+    "./menu-dropdowns": "./src/menu-dropdowns.tsx",
+    "./customer-auth": "./src/customer-auth.tsx",
+    "./reset-password": "./src/reset-password.tsx",
+    "./auth-callback": "./src/auth-callback.ts",
+    "./email-link": "./src/email-link.ts"
+  },
+  "dependencies": {
+    "@repo/commerce": "workspace:*",
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.81.1",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}
