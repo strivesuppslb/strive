@@ -79,9 +79,9 @@ function renderBrandedAuthEmail({
     ? `
       <tr>
         <td style="padding:18px 0 0 0;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#161e0c;border:1px solid #354718;border-left:3px solid #c8ff2c;border-radius:10px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#18181b;border:1px solid #27272a;border-left:3px solid #7ce800;border-radius:10px;">
             <tr>
-              <td style="padding:12px 14px;font-size:13px;line-height:1.5;color:#dfe8cb;">
+              <td style="padding:12px 14px;font-size:13px;line-height:1.5;color:#e4e4e7;">
                 ${escapeHtml(note)}
               </td>
             </tr>
@@ -107,10 +107,10 @@ function renderBrandedAuthEmail({
     }
   </style>
 </head>
-<body style="margin:0;padding:0;background-color:#050505;color:#f6f4ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background-color:#09090b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
 
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#050505;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;">
     <tr>
       <td align="center" class="outer-pad" style="padding:36px 16px 48px 16px;">
         <table role="presentation" class="container" width="540" cellspacing="0" cellpadding="0" border="0" style="width:540px;max-width:540px;">
@@ -124,11 +124,11 @@ function renderBrandedAuthEmail({
                     <a href="${escapeHtml(baseUrl)}" style="text-decoration:none;">
                       <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                         <tr>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:7px;background-color:#c8ff2c;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:12px;background-color:#c8ff2c;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:17px;background-color:#c8ff2c;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:10px;"><div style="width:4px;height:22px;background-color:#c8ff2c;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:middle;font-size:21px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#f6f4ec;line-height:1;">
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:7px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:12px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:17px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:10px;"><div style="width:4px;height:22px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:middle;font-size:21px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;line-height:1;">
                             ${escapeHtml(brand.name)}
                           </td>
                         </tr>
@@ -136,7 +136,7 @@ function renderBrandedAuthEmail({
                     </a>
                   </td>
                   <td align="right" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:6px 11px;border-radius:999px;background-color:#181e12;border:1px solid #354718;color:#c8ff2c;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;line-height:1;">${escapeHtml(badge)}</span>
+                    <span style="display:inline-block;padding:6px 11px;border-radius:999px;background-color:#18181b;border:1px solid #7ce800;color:#7ce800;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;line-height:1;">${escapeHtml(badge)}</span>
                   </td>
                 </tr>
               </table>
@@ -146,43 +146,43 @@ function renderBrandedAuthEmail({
           <!-- Main Card -->
           <tr>
             <td>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#10120e;border:1px solid #242920;border-radius:16px;overflow:hidden;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#121214;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
                 <tr>
-                  <td style="height:4px;background-color:#c8ff2c;font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td style="height:4px;background-color:#7ce800;font-size:1px;line-height:1px;">&nbsp;</td>
                 </tr>
                 <tr>
                   <td class="card-pad" style="padding:32px 30px 28px 30px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td style="font-size:13px;font-weight:700;color:#c8ff2c;letter-spacing:0.02em;padding-bottom:8px;">
+                        <td style="font-size:13px;font-weight:700;color:#7ce800;letter-spacing:0.02em;padding-bottom:8px;">
                           ${escapeHtml(greeting)}
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;color:#f6f4ec;padding-bottom:12px;">
+                        <td style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;color:#ffffff;padding-bottom:12px;">
                           ${escapeHtml(heading)}
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-size:15px;line-height:1.6;color:#b8beb0;padding-bottom:24px;">
+                        <td style="font-size:15px;line-height:1.6;color:#d4d4d8;padding-bottom:24px;">
                           ${escapeHtml(body)}
                         </td>
                       </tr>
                       <tr>
                         <td>
-                          <a class="cta-btn" href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#c8ff2c;color:#050505;font-size:14px;font-weight:800;letter-spacing:0.03em;text-decoration:none;line-height:1;">
+                          <a class="cta-btn" href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#7ce800;color:#09090b;font-size:14px;font-weight:800;letter-spacing:0.03em;text-decoration:none;line-height:1;">
                             ${escapeHtml(ctaLabel)} &rarr;
                           </a>
                         </td>
                       </tr>
                       ${noteBlock}
                       <tr>
-                        <td style="padding-top:24px;border-top:1px solid #1f241c;margin-top:24px;">
-                          <div style="padding-top:18px;font-size:12px;line-height:1.5;color:#7f8677;">
+                        <td style="padding-top:24px;border-top:1px solid #27272a;margin-top:24px;">
+                          <div style="padding-top:18px;font-size:12px;line-height:1.5;color:#71717a;">
                             Button not working? Copy and paste this link into your browser:
                           </div>
                           <div style="margin-top:6px;font-size:12px;line-height:1.5;word-break:break-all;">
-                            <a href="${escapeHtml(ctaUrl)}" style="color:#a7ad9e;text-decoration:underline;">${escapeHtml(ctaUrl)}</a>
+                            <a href="${escapeHtml(ctaUrl)}" style="color:#a1a1aa;text-decoration:underline;">${escapeHtml(ctaUrl)}</a>
                           </div>
                         </td>
                       </tr>
@@ -195,14 +195,14 @@ function renderBrandedAuthEmail({
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding:20px 12px 0 12px;font-size:12px;line-height:1.6;color:#6f7669;">
+            <td align="center" style="padding:20px 12px 0 12px;font-size:12px;line-height:1.6;color:#71717a;">
               <div>${escapeHtml(footerHint)}</div>
               <div style="margin-top:6px;">
-                <a href="${escapeHtml(baseUrl)}" style="color:#a7ad9e;text-decoration:none;font-weight:600;">${escapeHtml(brand.name)}</a>
+                <a href="${escapeHtml(baseUrl)}" style="color:#a1a1aa;text-decoration:none;font-weight:600;">${escapeHtml(brand.name)}</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${escapeHtml(baseUrl)}/shop" style="color:#a7ad9e;text-decoration:underline;">Shop</a>
+                <a href="${escapeHtml(baseUrl)}/shop" style="color:#a1a1aa;text-decoration:underline;">Shop</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${escapeHtml(baseUrl)}/account" style="color:#a7ad9e;text-decoration:underline;">Account</a>
+                <a href="${escapeHtml(baseUrl)}/account" style="color:#a1a1aa;text-decoration:underline;">Account</a>
               </div>
             </td>
           </tr>
