@@ -2,7 +2,10 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { brandSlug, isSupabaseConfigured } from "../config";
+import { getBrand, getGuestOrder, getOrder } from "../data";
+import { sendNewOrderNotification } from "../order-email";
 import { createClient } from "../supabase/server";
 
 type OrderItemInput = {
@@ -16,6 +19,21 @@ function readable(error: { message: string } | null) {
   const message = error.message.replace(/^.*ERROR:\s*/i, "").trim();
   if (message.length > 240) return "Could not place the order.";
   return message;
+}
+
+function scheduleOrderNotification(loadOrder: () => Promise<Awaited<ReturnType<typeof getOrder>>>) {
+  after(async () => {
+    try {
+      const [brand, order] = await Promise.all([getBrand(), loadOrder()]);
+      if (!order) {
+        console.warn("[order-email] Order could not be loaded for notification.");
+        return;
+      }
+      await sendNewOrderNotification({ brand, order });
+    } catch (error) {
+      console.error("[order-email] Failed to send order notification:", error);
+    }
+  });
 }
 
 export async function placeOrder(input: {
@@ -45,9 +63,12 @@ export async function placeOrder(input: {
     return { error: readable(error) ?? "Could not place the order.", orderId: null };
   }
 
+  const orderId = data as string;
+  scheduleOrderNotification(() => getOrder(orderId));
+
   revalidatePath("/dashboard/orders");
   revalidatePath("/account");
-  return { error: null, orderId: data as string };
+  return { error: null, orderId };
 }
 
 export async function placeGuestOrder(input: {
@@ -82,8 +103,11 @@ export async function placeGuestOrder(input: {
     return { error: readable(error) ?? "Could not place the order.", orderId: null };
   }
 
+  const orderId = payload.orderId;
+  const guestToken = payload.guestToken;
+
   const jar = await cookies();
-  jar.set(`guest_order_${payload.orderId}`, payload.guestToken, {
+  jar.set(`guest_order_${orderId}`, guestToken, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -91,6 +115,8 @@ export async function placeGuestOrder(input: {
     maxAge: 60 * 60 * 24 * 7,
   });
 
+  scheduleOrderNotification(() => getGuestOrder(orderId, guestToken));
+
   revalidatePath("/dashboard/orders");
-  return { error: null, orderId: payload.orderId };
+  return { error: null, orderId };
 }

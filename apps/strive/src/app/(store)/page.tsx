@@ -1,7 +1,7 @@
-import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
+import { HomeHero } from "@/components/home-hero";
 import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
-import { catalogImages, lifestyleImages } from "@/lib/catalog";
+import { catalogImages } from "@/lib/catalog";
 import { getBrand, getCatalogGroups, getProducts } from "@/lib/data";
 import { houses, productsInHouse } from "@/lib/houses";
 import {
@@ -77,51 +77,6 @@ export default async function HomePage() {
         ? `/product/${creatineProduct.slug}`
         : "/shop";
 
-  const slides: HeroSlide[] = [
-    {
-      id: "slide-training",
-      tabLabel: "Training",
-      kicker: "Performance Nutrition · Lebanon",
-      title: "Fuel every rep.",
-      description:
-        "Authentic whey protein, pre-workouts, creatine, and daily essentials delivered across Lebanon. Pay cash on delivery or by Wish transfer.",
-      ctaLabel: "Shop the line",
-      ctaHref: "/shop",
-      secondaryLabel: homeGroups[0]?.name ? `Explore ${homeGroups[0].name}` : "Explore brands",
-      secondaryHref: "#brands",
-      imageUrl: lifestyleImages.hero,
-      imageAlt: "Modern gym training floor and chrome dumbbell rack — Strive Performance Nutrition Lebanon",
-    },
-    {
-      id: "slide-strength",
-      tabLabel: "Strength",
-      kicker: "Strength & Output",
-      title: "Build pure power.",
-      description:
-        "Sealed creatine monohydrate and proven performance formulas from trusted global supplement brands — stocked fresh in Lebanon.",
-      ctaLabel: "Shop strength",
-      ctaHref: "/shop",
-      secondaryLabel: "View all formulas",
-      secondaryHref: "/shop",
-      imageUrl: lifestyleImages.lift,
-      imageAlt: "Athlete pressing a barbell overhead during strength training — Strive supplements Lebanon",
-    },
-    {
-      id: "slide-recovery",
-      tabLabel: "Recovery",
-      kicker: "Daily Recovery",
-      title: "Recover and grow.",
-      description:
-        "Fast-digesting whey isolates, essential aminos, and daily micronutrients delivered to your door in Lebanon with zero online card fees.",
-      ctaLabel: "Build your stack",
-      ctaHref: "/shop",
-      secondaryLabel: "Why creatine works",
-      secondaryHref: "#creatine-science",
-      imageUrl: lifestyleImages.floor,
-      imageAlt: "Athlete gripping heavy dumbbells for recovery and muscle growth — Strive Lebanon",
-    },
-  ];
-
   return (
     <>
       <JsonLd
@@ -132,7 +87,7 @@ export default async function HomePage() {
         ]}
       />
 
-      <HeroSlider slides={slides} />
+      <HomeHero />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">

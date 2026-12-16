@@ -62,3 +62,19 @@ Use the same three variables in that site's `.env.local`, plus `NEXT_PUBLIC_BRAN
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical base URL for `robots.txt`, `sitemap.xml`, canonical tags, Open Graph, and JSON-LD | `https://www.strivesuppslb.com` |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console HTML `<meta name="google-site-verification">` token | *(omitted)* |
+
+## Order Notification Emails (Resend)
+
+Server-only variables used by `@repo/platform` to email the store owner whenever a signed-in or guest customer places an order. Never prefix `RESEND_API_KEY` with `NEXT_PUBLIC_`.
+
+```bash
+RESEND_API_KEY=re_...
+ORDER_NOTIFICATION_TO=strivesuppslb@gmail.com
+ORDER_NOTIFICATION_FROM="Strive Orders <orders@mail.strivesuppslb.com>"
+```
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Resend API key with **Sending access** for your verified domain | *(notifications skipped if unset)* |
+| `ORDER_NOTIFICATION_TO` | Recipient email address (or comma-separated list) for new-order alerts | *(notifications skipped if unset)* |
+| `ORDER_NOTIFICATION_FROM` | Sender address on a domain verified in Resend | `Strive Orders <orders@mail.strivesuppslb.com>` |
