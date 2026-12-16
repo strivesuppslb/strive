@@ -115,24 +115,26 @@ export function CustomerAuth({
         )}
         {error ? <p className="form-error">{error}</p> : null}
         {message ? <p className="form-note">{message}</p> : null}
-        <button className="lime-button" type="submit" disabled={pending}>
-          {pending
-            ? "Please wait"
-            : mode === "signup"
-              ? "Create account"
-              : mode === "forgot"
-                ? "Send reset link"
-                : "Sign in"}
-        </button>
-        {mode === "signin" ? (
-          <button className="auth-link" type="button" onClick={() => setMode("forgot")}>
-            Forgot password
+        <div className="auth-footer">
+          <button className="lime-button auth-submit-btn" type="submit" disabled={pending}>
+            {pending
+              ? "Please wait…"
+              : mode === "signup"
+                ? "Create account"
+                : mode === "forgot"
+                  ? "Send reset link"
+                  : "Sign in"}
           </button>
-        ) : mode === "forgot" ? (
-          <button className="auth-link" type="button" onClick={() => setMode("signin")}>
-            Back to sign in
-          </button>
-        ) : null}
+          {mode === "signin" ? (
+            <button className="auth-link" type="button" onClick={() => setMode("forgot")}>
+              Forgot password?
+            </button>
+          ) : mode === "forgot" ? (
+            <button className="auth-link" type="button" onClick={() => setMode("signin")}>
+              Back to sign in
+            </button>
+          ) : null}
+        </div>
       </form>
     </section>
   );

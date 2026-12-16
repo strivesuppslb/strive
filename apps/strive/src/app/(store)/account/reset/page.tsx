@@ -1,7 +1,17 @@
 import { getSessionProfile } from "@/lib/data";
 import { ResetPasswordForm } from "@repo/platform/reset-password";
 import { updateMyPassword } from "@repo/platform/actions/account";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Reset Password",
+  description: "Reset your Strive Lebanon account password.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function ResetPasswordPage() {
   const profile = await getSessionProfile();

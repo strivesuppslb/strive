@@ -11,6 +11,7 @@ export function MenuDropdowns({
 }) {
   const visible = menus.filter((menu) => menu.items.length > 0);
   const [open, setOpen] = useState<string | null>(null);
+  const [alignRight, setAlignRight] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,27 +34,50 @@ export function MenuDropdowns({
 
   return (
     <div className="menu-dropdowns" ref={root}>
-      {visible.map((menu) => (
-        <div className="menu-dropdown" key={menu.label} data-open={open === menu.label}>
-          <button
-            type="button"
-            aria-expanded={open === menu.label}
-            onClick={() => setOpen((current) => (current === menu.label ? null : menu.label))}
-          >
-            {menu.label}
-          </button>
-          {open === menu.label ? (
-            <div className="menu-dropdown-panel">
-              {menu.items.map((item) => (
-                <a key={item.href} href={item.href} onClick={() => setOpen(null)}>
-                  {item.imageUrl ? <img src={item.imageUrl} alt="" /> : null}
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      ))}
+      {visible.map((menu) => {
+        const isOpen = open === menu.label;
+        return (
+          <div className="menu-dropdown" key={menu.label} data-open={isOpen}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={(event) => {
+                if (isOpen) {
+                  setOpen(null);
+                  return;
+                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                setAlignRight(rect.left + 236 > window.innerWidth);
+                setOpen(menu.label);
+              }}
+            >
+              <span>{menu.label}</span>
+              <svg className="menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                <path
+                  d="M2.5 4.5 6 8l3.5-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            {isOpen ? (
+              <div className="menu-dropdown-panel" data-align={alignRight ? "right" : "left"}>
+                {menu.items.map((item) => (
+                  <a key={item.href} href={item.href} onClick={() => setOpen(null)}>
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt="" loading="lazy" decoding="async" />
+                    ) : null}
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }

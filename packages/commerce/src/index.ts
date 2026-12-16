@@ -148,6 +148,7 @@ export type StoreOrder = {
   notes: string | null;
   totalCents: number;
   createdAt: string;
+  isGuest?: boolean;
   items: OrderItem[];
 };
 
@@ -176,7 +177,7 @@ export function slugify(value: string) {
 }
 
 export function paymentLabel(method: PaymentMethod) {
-  return method === "cash" ? "Cash on delivery" : "Online transfer";
+  return method === "cash" ? "Cash on delivery" : "Wish transfer";
 }
 
 export function statusLabel(status: OrderStatus) {

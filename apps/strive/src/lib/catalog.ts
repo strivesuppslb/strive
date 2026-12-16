@@ -29,14 +29,70 @@ export function resolveProductImage(slug: string, imageUrl: string | null) {
 }
 
 const rows: Array<[string, string, string, number, string, number]> = [
-  ["Whey Isolate", "whey-isolate", "Fast-digesting whey isolate for a post-training shake. 900g.", 6499, "Protein", 40],
-  ["Whey Concentrate", "whey-concentrate", "Everyday whey concentrate for hitting a protein target. 2.2kg.", 7999, "Protein", 30],
-  ["Pre-Workout", "pre-workout", "A sharp pre-training mix for hard sessions. 30 servings.", 4499, "Pre-Workout", 36],
-  ["Creatine Monohydrate", "creatine-monohydrate", "Plain creatine monohydrate. 300g, unflavored.", 2999, "Creatine", 50],
-  ["Essential Aminos", "essential-aminos", "EAA powder for intra-workout or between meals. 30 servings.", 3999, "Aminos", 28],
-  ["Daily Multivitamin", "daily-multivitamin", "A daily micronutrient base for training weeks. 60 capsules.", 2499, "Wellness", 45],
-  ["Mass Gainer", "mass-gainer", "Calories and protein for people who struggle to eat enough. 3kg.", 6999, "Protein", 18],
-  ["Omega-3", "omega-3", "Fish oil capsules to cover the basics. 90 softgels.", 2199, "Wellness", 40],
+  [
+    "Whey Isolate",
+    "whey-isolate",
+    "Ultra-filtered, fast-digesting whey protein isolate for lean post-workout recovery. Low carb, high protein, 900g.",
+    6499,
+    "Protein",
+    40,
+  ],
+  [
+    "Whey Concentrate",
+    "whey-concentrate",
+    "High-protein everyday whey concentrate for hitting your daily macro targets and supporting lean muscle growth. 2.2kg.",
+    7999,
+    "Protein",
+    30,
+  ],
+  [
+    "Pre-Workout",
+    "pre-workout",
+    "High-energy pre-workout formula built for focus, pump, and training endurance during hard gym sessions. 30 servings.",
+    4499,
+    "Pre-Workout",
+    36,
+  ],
+  [
+    "Creatine Monohydrate",
+    "creatine-monohydrate",
+    "Pure micronized creatine monohydrate to support strength, explosive power output, and cellular recovery. 300g, unflavored.",
+    2999,
+    "Creatine",
+    50,
+  ],
+  [
+    "Essential Aminos",
+    "essential-aminos",
+    "Complete essential amino acid (EAA) powder for intra-workout hydration, muscle preservation, and recovery. 30 servings.",
+    3999,
+    "Aminos",
+    28,
+  ],
+  [
+    "Daily Multivitamin",
+    "daily-multivitamin",
+    "Comprehensive daily micronutrient base formulated for active athletes during heavy training weeks. 60 capsules.",
+    2499,
+    "Wellness",
+    45,
+  ],
+  [
+    "Mass Gainer",
+    "mass-gainer",
+    "Calorie-dense protein and complex carbohydrate gainer built to support clean bulking and weight gain. 3kg.",
+    6999,
+    "Protein",
+    18,
+  ],
+  [
+    "Omega-3",
+    "omega-3",
+    "Purified EPA & DHA fish oil softgels supporting joint mobility, heart health, and daily recovery. 90 softgels.",
+    2199,
+    "Wellness",
+    40,
+  ],
 ];
 
 export const demoBrand: Brand = {
@@ -46,7 +102,7 @@ export const demoBrand: Brand = {
   tagline: "Fuel the next rep.",
   currency: "USD",
   transferInstructions:
-    "Send the order total by transfer, then message @strive.supps with your order number and receipt. We pack the order after the transfer shows. Cash is collected when the order is delivered. This store does not take card payments.",
+    "Send the order total by Wish transfer to +961 81 247 794, then send your order number and receipt on WhatsApp to +961 81 247 794. We pack the order once the transfer is confirmed. Cash is collected on delivery — this store does not take card payments.",
 };
 
 export const demoProducts: Product[] = rows.map(

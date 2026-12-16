@@ -19,7 +19,7 @@ function ProfileIcon() {
   );
 }
 
-export function AccountNav({ name }: { name: string | null }) {
+export function AccountNav({ name, isAdmin = false }: { name: string | null; isAdmin?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -64,6 +64,11 @@ export function AccountNav({ name }: { name: string | null }) {
           <a href="/account" onClick={() => setOpen(false)}>
             Profile
           </a>
+          {isAdmin ? (
+            <a href="/dashboard" onClick={() => setOpen(false)}>
+              Dashboard
+            </a>
+          ) : null}
           <button
             type="button"
             onClick={async () => {

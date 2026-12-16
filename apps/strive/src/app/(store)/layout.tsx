@@ -20,6 +20,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <div className="store-shell">
         <SiteHeader
           accountName={profile?.fullName ?? null}
+          isAdmin={Boolean(profile && profile.role === "admin" && profile.brandId === brand.id)}
           currency={brand.currency}
           products={products.map((product) => ({
             slug: product.slug,

@@ -12,6 +12,7 @@ export {
   getBrandOrders,
   getBrandUsers,
   getCatalogGroups,
+  getGuestOrder,
   getMyOrders,
   getOptionGroups,
   getOrder,

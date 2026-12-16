@@ -225,7 +225,15 @@ export function OrderTable({
                     </div>
                   </td>
                   <td>
-                    <div>{order.customerName}</div>
+                    <div>
+                      {order.customerName}
+                      {order.isGuest ? (
+                        <>
+                          {" "}
+                          <span className="cms-pill">Guest</span>
+                        </>
+                      ) : null}
+                    </div>
                     <div className="cms-muted">{order.email}</div>
                     <div className="cms-muted">{order.phone}</div>
                   </td>
@@ -298,7 +306,7 @@ export function BrandSettingsForm({
         <input name="tagline" defaultValue={tagline} required maxLength={120} />
       </label>
       <label className="cms-field">
-        <span>Transfer instructions</span>
+        <span>Wish transfer instructions</span>
         <textarea name="transferInstructions" defaultValue={transferInstructions} required maxLength={800} />
       </label>
       {error ? <p className="cms-error">{error}</p> : null}

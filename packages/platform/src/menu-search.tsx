@@ -77,7 +77,17 @@ export function MenuSearch({
         <>
           <button className="menu-search-scrim" type="button" aria-label="Close search" onClick={() => setOpen(false)} />
           <div className="menu-search-panel" ref={panel}>
-            <p className="menu-search-kicker">{kicker}</p>
+            <div className="menu-search-head">
+              <p className="menu-search-kicker">{kicker}</p>
+              <button
+                className="menu-search-close"
+                type="button"
+                aria-label="Close search"
+                onClick={() => setOpen(false)}
+              >
+                ×
+              </button>
+            </div>
             <label className="menu-search-field">
               <SearchIcon />
               <input
@@ -130,7 +140,11 @@ export function MenuSearch({
                       href={`/product/${product.slug}`}
                       onMouseEnter={() => setActive(index)}
                     >
-                      {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="menu-search-thumb" />}
+                      {product.imageUrl ? (
+                        <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
+                      ) : (
+                        <span className="menu-search-thumb" />
+                      )}
                       <span>
                         <strong>{product.name}</strong>
                         <em>{product.category}</em>

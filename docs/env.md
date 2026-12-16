@@ -55,3 +55,10 @@ The link returns to `/auth/callback`. A password reset still opens `/account/res
 ### Each new website
 
 Use the same three variables in that site's `.env.local`, plus `NEXT_PUBLIC_BRAND_SLUG` set to that store's slug. A new Supabase project gets a new URL and new keys. A site that shares this project reuses the same three Supabase values.
+
+## SEO (Optional)
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical base URL for `robots.txt`, `sitemap.xml`, canonical tags, Open Graph, and JSON-LD | `https://www.strivesuppslb.com` |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console HTML `<meta name="google-site-verification">` token | *(omitted)* |

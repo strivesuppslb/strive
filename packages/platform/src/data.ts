@@ -38,9 +38,11 @@ type ProfileRow = {
 
 type OrderRow = {
   id: string;
+  user_id?: string | null;
   status: StoreOrder["status"];
   payment_method: StoreOrder["paymentMethod"];
   customer_name: string;
+  customer_email?: string | null;
   phone: string;
   city: string;
   address: string;
@@ -100,13 +102,14 @@ function mapOrder(row: OrderRow): StoreOrder {
     status: row.status,
     paymentMethod: row.payment_method,
     customerName: row.customer_name,
-    email: profile?.email ?? "",
+    email: row.customer_email ?? profile?.email ?? "",
     phone: row.phone,
     city: row.city,
     address: row.address,
     notes: row.notes,
     totalCents: row.total_cents,
     createdAt: row.created_at,
+    isGuest: row.user_id === null,
     items: (row.order_items ?? []).map((item) => ({
       id: item.id,
       productName: item.product_name,
@@ -323,7 +326,7 @@ export async function getSessionProfile(): Promise<Profile | null> {
 }
 
 const orderSelect = `
-  id, status, payment_method, customer_name, phone, city, address, notes, total_cents, created_at,
+  id, user_id, status, payment_method, customer_name, customer_email, phone, city, address, notes, total_cents, created_at,
   profiles (email),
   order_items (id, product_name, quantity, unit_price_cents)
 `;
@@ -334,6 +337,17 @@ export async function getOrder(id: string) {
   const { data, error } = await supabase.from("orders").select(orderSelect).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? mapOrder(data as OrderRow) : null;
+}
+
+export async function getGuestOrder(id: string, guestToken: string): Promise<StoreOrder | null> {
+  if (!isSupabaseConfigured() || !guestToken) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_guest_order", {
+    p_order_id: id,
+    p_guest_token: guestToken,
+  });
+  if (error || !data) return null;
+  return data as StoreOrder;
 }
 
 export async function getMyOrders() {
