@@ -7,6 +7,7 @@ function iconFor(href: string): IconName {
   if (href === "/dashboard") return "overview";
   if (href.startsWith("/dashboard/products")) return "box";
   if (href.startsWith("/dashboard/catalog")) return "catalog";
+  if (href.startsWith("/dashboard/promos")) return "tag";
   if (href.startsWith("/dashboard/orders")) return "receipt";
   if (href.startsWith("/dashboard/users")) return "users";
   return "overview";

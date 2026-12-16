@@ -1,7 +1,7 @@
 "use client";
 
 import * as Flags from "country-flag-icons/react/3x2";
-import { CALLING_CODES, type CallingCode } from "./calling-codes";
+import { CALLING_CODES, splitPhone, type CallingCode } from "./calling-codes";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 
 type FlagComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -30,12 +30,27 @@ const ALIASES: Record<string, string[]> = {
   LB: ["leb", "beirut"],
 };
 
-export function PhoneField() {
-  const [selected, setSelected] = useState<CallingCode>(DEFAULT_COUNTRY);
+export function PhoneField({
+  value,
+  onChange,
+  label = "Phone",
+  required = true,
+}: {
+  value?: string;
+  onChange?: (nextPhone: string) => void;
+  label?: string;
+  required?: boolean;
+} = {}) {
+  const isControlled = typeof value === "string" && typeof onChange === "function";
+  const parsed = isControlled ? splitPhone(value) : null;
+  const [selected, setSelected] = useState<CallingCode>(parsed?.country ?? DEFAULT_COUNTRY);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const activeCountry = parsed?.matched ? parsed.country : selected;
+  const nationalValue = parsed ? parsed.national : undefined;
 
   useEffect(() => {
     if (!open) return;
@@ -72,8 +87,8 @@ export function PhoneField() {
 
   return (
     <div className="phone-field" ref={containerRef}>
-      <span>Phone</span>
-      <input type="hidden" name="countryIso" value={selected.iso} />
+      <span>{label}</span>
+      <input type="hidden" name="countryIso" value={activeCountry.iso} />
 
       <div className="phone-control" data-open={open}>
         <button
@@ -81,14 +96,14 @@ export function PhoneField() {
           className="phone-country-trigger"
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-label={`Country code ${selected.name} ${selected.dial}`}
+          aria-label={`Country code ${activeCountry.name} ${activeCountry.dial}`}
           onClick={() => {
             setOpen((current) => !current);
             setQuery("");
           }}
         >
-          <CountryFlag iso={selected.iso} />
-          <span className="phone-dial">{selected.dial}</span>
+          <CountryFlag iso={activeCountry.iso} />
+          <span className="phone-dial">{activeCountry.dial}</span>
           <svg
             className="phone-chevron"
             width="12"
@@ -112,9 +127,18 @@ export function PhoneField() {
           name="nationalNumber"
           inputMode="tel"
           autoComplete="tel-national"
-          required
+          required={required}
           placeholder="81 247 794"
           aria-label="Phone number"
+          {...(isControlled
+            ? {
+                value: nationalValue ?? "",
+                onChange: (event) => {
+                  const next = event.target.value;
+                  onChange(next.trim() ? `${activeCountry.dial} ${next}` : "");
+                },
+              }
+            : {})}
         />
       </div>
 
@@ -141,7 +165,7 @@ export function PhoneField() {
               <li className="phone-empty">No matching country</li>
             ) : (
               filtered.map((country) => {
-                const active = country.iso === selected.iso;
+                const active = country.iso === activeCountry.iso;
                 return (
                   <li key={country.iso} role="option" aria-selected={active}>
                     <button
@@ -151,6 +175,9 @@ export function PhoneField() {
                       onClick={() => {
                         setSelected(country);
                         setOpen(false);
+                        if (isControlled && nationalValue?.trim()) {
+                          onChange(`${country.dial} ${nationalValue}`);
+                        }
                       }}
                     >
                       <CountryFlag iso={country.iso} />

@@ -1,7 +1,6 @@
 "use client";
 
-import { registerCustomer } from "./actions/auth";
-import { emailLink } from "./email-link";
+import { registerCustomer, requestPasswordReset } from "./actions/auth";
 import { PhoneField } from "./phone-field";
 import { sendVerificationEmail } from "./send-verification";
 import { createClient } from "./supabase/browser";
@@ -14,29 +13,37 @@ export function CustomerAuth({
   title,
   configured,
   notice,
+  embedded = false,
+  forcedMode,
 }: {
-  title: string;
+  title?: string;
   configured: boolean;
   notice?: string | null;
+  embedded?: boolean;
+  forcedMode?: "signin" | "signup";
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(forcedMode ?? "signin");
   const [error, setError] = useState<string | null>(notice ?? null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   return (
-    <section className="auth-panel">
-      <p className="eyebrow">Account</p>
-      <h2>{title}</h2>
-      <div className="auth-switch">
-        <button type="button" data-active={mode === "signin"} onClick={() => setMode("signin")}>
-          Sign in
-        </button>
-        <button type="button" data-active={mode === "signup"} onClick={() => setMode("signup")}>
-          Create account
-        </button>
-      </div>
+    <section className={embedded ? "auth-panel auth-panel-embedded" : "auth-panel"}>
+      {embedded ? null : (
+        <>
+          <p className="eyebrow">Account</p>
+          {title ? <h2>{title}</h2> : null}
+          <div className="auth-switch">
+            <button type="button" data-active={mode === "signin"} onClick={() => setMode("signin")}>
+              Sign in
+            </button>
+            <button type="button" data-active={mode === "signup"} onClick={() => setMode("signup")}>
+              Create account
+            </button>
+          </div>
+        </>
+      )}
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -56,12 +63,10 @@ export function CustomerAuth({
           const supabase = createClient();
 
           if (mode === "forgot") {
-            const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-              redirectTo: emailLink("/account/reset"),
-            });
+            const reset = await requestPasswordReset(email);
             setPending(false);
-            if (resetError) {
-              setError(resetError.message);
+            if (reset.error) {
+              setError(reset.error);
               return;
             }
             setMessage("Check your email for a link to choose a new password.");

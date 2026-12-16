@@ -6,7 +6,7 @@ import {
   STORE_WHATSAPP_HREF,
 } from "@/lib/contact";
 import { getBrand, getGuestOrder, getOrder, getSessionProfile } from "@/lib/data";
-import { formatMoney, paymentLabel, statusLabel } from "@repo/commerce";
+import { formatMoney, formatOrderDateTime, paymentLabel, statusLabel } from "@repo/commerce";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -54,7 +54,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <div className="order-confirm-head">
-          <p className="eyebrow">Order #{order.id.slice(0, 8).toUpperCase()}</p>
+          <p className="eyebrow">
+            Order #{order.id.slice(0, 8).toUpperCase()} ·{" "}
+            <time dateTime={order.createdAt}>{formatOrderDateTime(order.createdAt)}</time>
+          </p>
           <h1>{isGuestReceipt ? "Order Confirmed" : statusLabel(order.status)}</h1>
           {isGuestReceipt ? (
             <p className="lede">
@@ -125,6 +128,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <p className="order-receipt-sub">
               {isGuestReceipt ? "Confirmed · We will contact you" : `Status: ${statusLabel(order.status)}`}
             </p>
+            <p className="order-receipt-sub">
+              Ordered{" "}
+              <time dateTime={order.createdAt}>{formatOrderDateTime(order.createdAt)}</time>
+            </p>
           </div>
         </div>
 
@@ -138,6 +145,22 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </li>
           ))}
         </ul>
+
+        {order.promoCode && (order.discountCents ?? 0) > 0 ? (
+          <dl className="cart-summary-rows order-receipt-breakdown">
+            <div>
+              <dt>Subtotal</dt>
+              <dd>{formatMoney(order.subtotalCents ?? order.totalCents + (order.discountCents ?? 0), brand.currency)}</dd>
+            </div>
+            <div>
+              <dt>
+                Promo ({order.promoCode}
+                {order.promoDiscountPercent ? ` · -${order.promoDiscountPercent}%` : ""})
+              </dt>
+              <dd className="cart-free-tag">-{formatMoney(order.discountCents ?? 0, brand.currency)}</dd>
+            </div>
+          </dl>
+        ) : null}
 
         <div className="order-receipt-total">
           <span>Order total</span>

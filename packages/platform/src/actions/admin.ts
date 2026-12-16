@@ -436,3 +436,106 @@ export async function updateBrandCopy(formData: FormData): Promise<Result> {
   revalidatePath("/dashboard");
   return { error: null };
 }
+
+export async function savePromoCode(formData: FormData): Promise<Result> {
+  const denied = await assertAdmin();
+  if (denied) return denied;
+
+  const id = String(formData.get("id") ?? "").trim();
+  const code = String(formData.get("code") ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
+  const discountPercent = Number(formData.get("discountPercent"));
+  const expiryMode = String(formData.get("expiryMode") ?? "days");
+  const isActive = formData.get("isActive") === "on";
+
+  if (!/^[A-Z0-9_-]{2,40}$/.test(code)) {
+    return { error: "Use 2–40 letters, numbers, dashes, or underscores for the code." };
+  }
+  if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 100) {
+    return { error: "Discount must be a whole number between 1% and 100%." };
+  }
+
+  let expiresAt: string | null = null;
+  if (expiryMode === "days") {
+    const days = Number(formData.get("expiresInDays"));
+    if (!Number.isFinite(days) || days < 1 || days > 3650) {
+      return { error: "Enter a valid number of days (1–3650)." };
+    }
+    expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  } else if (expiryMode === "date") {
+    const rawDate = String(formData.get("expiresOnDate") ?? "").trim();
+    if (!rawDate) {
+      return { error: "Choose an expiration date." };
+    }
+    // End of the selected date (local/UTC safe ISO)
+    const parsed = new Date(`${rawDate}T23:59:59.999Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      return { error: "Enter a valid expiration date." };
+    }
+    expiresAt = parsed.toISOString();
+  } else if (expiryMode === "keep") {
+    const existingIso = String(formData.get("existingExpiresAt") ?? "").trim();
+    expiresAt = existingIso || null;
+  }
+
+  const brand = await getBrand();
+  const supabase = await createClient();
+
+  const payload = {
+    brand_id: brand.id,
+    code,
+    discount_percent: discountPercent,
+    expires_at: expiresAt,
+    is_active: isActive,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = id
+    ? await supabase.from("promo_codes").update(payload).eq("id", id).eq("brand_id", brand.id)
+    : await supabase.from("promo_codes").insert(payload);
+
+  if (error) {
+    if (error.message.includes("promo_codes_brand_code_unique")) {
+      return { error: `Promo code "${code}" already exists.` };
+    }
+    return { error: readable(error, "Could not save promo code.") };
+  }
+
+  revalidatePath("/dashboard/promos");
+  revalidatePath("/checkout");
+  return { error: null };
+}
+
+export async function togglePromoCode(id: string, isActive: boolean): Promise<Result> {
+  const denied = await assertAdmin();
+  if (denied) return denied;
+  const brand = await getBrand();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("promo_codes")
+    .update({ is_active: isActive, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("brand_id", brand.id);
+  if (error) return { error: "Could not update promo code." };
+  revalidatePath("/dashboard/promos");
+  revalidatePath("/checkout");
+  return { error: null };
+}
+
+export async function deletePromoCode(id: string): Promise<Result> {
+  const denied = await assertAdmin();
+  if (denied) return denied;
+  const brand = await getBrand();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("promo_codes")
+    .delete()
+    .eq("id", id)
+    .eq("brand_id", brand.id);
+  if (error) return { error: "Could not delete promo code." };
+  revalidatePath("/dashboard/promos");
+  revalidatePath("/checkout");
+  return { error: null };
+}

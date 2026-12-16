@@ -1,6 +1,6 @@
 import { CheckoutForm } from "@/components/checkout-form";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getBrand, getProducts, getSessionProfile } from "@/lib/data";
+import { getBrand, getMyAddresses, getProducts, getSessionProfile } from "@/lib/data";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const [brand, profile, products] = await Promise.all([
+  const [brand, profile, products, savedAddresses] = await Promise.all([
     getBrand(),
     getSessionProfile(),
     getProducts(),
+    getMyAddresses(),
   ]);
   return (
     <section className="page">
@@ -28,6 +29,7 @@ export default async function CheckoutPage() {
         profile={profile}
         brand={brand}
         products={products}
+        savedAddresses={savedAddresses}
         configured={isSupabaseConfigured()}
       />
     </section>

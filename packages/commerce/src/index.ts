@@ -129,6 +129,40 @@ export type Profile = {
   brandId: string | null;
 };
 
+export type SavedAddress = {
+  id: string;
+  label: string;
+  phone: string;
+  city: string;
+  address: string;
+  notes: string | null;
+  isDefault: boolean;
+};
+
+export type PromoCode = {
+  id: string;
+  code: string;
+  discountPercent: number;
+  expiresAt: string | null;
+  isActive: boolean;
+  usageCount: number;
+  createdAt: string;
+};
+
+export function applyPromoDiscount(subtotalCents: number, discountPercent: number) {
+  const safeSubtotal = Math.max(0, Math.round(subtotalCents));
+  const safePercent = Math.min(100, Math.max(0, Math.round(discountPercent)));
+  const discountCents = Math.min(
+    safeSubtotal,
+    Math.round((safeSubtotal * safePercent) / 100),
+  );
+  return {
+    subtotalCents: safeSubtotal,
+    discountCents,
+    totalCents: Math.max(0, safeSubtotal - discountCents),
+  };
+}
+
 export type OrderItem = {
   id: string;
   productName: string;
@@ -146,6 +180,10 @@ export type StoreOrder = {
   city: string;
   address: string;
   notes: string | null;
+  subtotalCents?: number;
+  discountCents?: number;
+  promoCode?: string | null;
+  promoDiscountPercent?: number | null;
   totalCents: number;
   createdAt: string;
   isGuest?: boolean;
@@ -182,4 +220,41 @@ export function paymentLabel(method: PaymentMethod) {
 
 export function statusLabel(status: OrderStatus) {
   return status.slice(0, 1).toUpperCase() + status.slice(1);
+}
+
+const ORDER_TIME_ZONE = "Asia/Beirut";
+
+export function formatOrderDate(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: ORDER_TIME_ZONE,
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+export function formatOrderTime(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: ORDER_TIME_ZONE,
+    }).format(date);
+  } catch {
+    return "";
+  }
+}
+
+export function formatOrderDateTime(iso: string) {
+  const day = formatOrderDate(iso);
+  const time = formatOrderTime(iso);
+  return time ? `${day} · ${time}` : day;
 }

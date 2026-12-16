@@ -812,6 +812,13 @@ section.account-screen h2 {
   color: var(--ink, #0d0f0c);
 }
 
+.account-order-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #5a6258);
+  font-variant-numeric: tabular-nums;
+}
+
 .account-status-pill {
   padding: 2px 8px;
   border-radius: 999px;

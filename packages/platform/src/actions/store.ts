@@ -36,6 +36,52 @@ function scheduleOrderNotification(loadOrder: () => Promise<Awaited<ReturnType<t
   });
 }
 
+export async function validatePromoCode(code: string): Promise<{
+  valid: boolean;
+  code?: string;
+  discountPercent?: number;
+  expiresAt?: string | null;
+  error?: string;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { valid: false, error: "Connect Supabase to use promo codes." };
+  }
+
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) {
+    return { valid: false, error: "Enter a promo code." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("validate_promo_code", {
+    p_brand_slug: brandSlug,
+    p_code: normalized,
+  });
+
+  if (error || !data || typeof data !== "object") {
+    return { valid: false, error: "Could not check promo code." };
+  }
+
+  const result = data as {
+    valid?: boolean;
+    code?: string;
+    discountPercent?: number;
+    expiresAt?: string | null;
+    error?: string;
+  };
+
+  if (!result.valid || !result.code || typeof result.discountPercent !== "number") {
+    return { valid: false, error: result.error ?? "Invalid promo code." };
+  }
+
+  return {
+    valid: true,
+    code: result.code,
+    discountPercent: result.discountPercent,
+    expiresAt: result.expiresAt ?? null,
+  };
+}
+
 export async function placeOrder(input: {
   phone: string;
   city: string;
@@ -43,6 +89,9 @@ export async function placeOrder(input: {
   notes: string;
   paymentMethod: "cash" | "transfer";
   items: OrderItemInput[];
+  promoCode?: string;
+  saveAddress?: boolean;
+  addressLabel?: string;
 }) {
   if (!isSupabaseConfigured()) {
     return { error: "Connect Supabase before taking orders.", orderId: null };
@@ -57,10 +106,24 @@ export async function placeOrder(input: {
     p_notes: input.notes,
     p_payment_method: input.paymentMethod,
     p_items: input.items,
+    p_promo_code: input.promoCode?.trim() ? input.promoCode.trim().toUpperCase() : null,
   });
 
   if (error || !data) {
     return { error: readable(error) ?? "Could not place the order.", orderId: null };
+  }
+
+  if (input.saveAddress) {
+    await supabase
+      .rpc("save_customer_address", {
+        p_phone: input.phone,
+        p_city: input.city,
+        p_address: input.address,
+        p_label: input.addressLabel ?? "",
+        p_notes: input.notes,
+        p_is_default: true,
+      })
+      .then(() => undefined, () => undefined);
   }
 
   const orderId = data as string;
@@ -69,8 +132,10 @@ export async function placeOrder(input: {
   updateTag(catalogCacheTag());
   revalidatePath("/", "layout");
   revalidatePath("/shop");
+  revalidatePath("/checkout");
   revalidatePath("/product/[slug]", "page");
   revalidatePath("/dashboard/orders");
+  revalidatePath("/dashboard/promos");
   revalidatePath("/account");
   return { error: null, orderId };
 }
@@ -84,6 +149,7 @@ export async function placeGuestOrder(input: {
   notes: string;
   paymentMethod: "cash" | "transfer";
   items: OrderItemInput[];
+  promoCode?: string;
 }) {
   if (!isSupabaseConfigured()) {
     return { error: "Connect Supabase before taking orders.", orderId: null };
@@ -100,6 +166,7 @@ export async function placeGuestOrder(input: {
     p_notes: input.notes,
     p_payment_method: input.paymentMethod,
     p_items: input.items,
+    p_promo_code: input.promoCode?.trim() ? input.promoCode.trim().toUpperCase() : null,
   });
 
   const payload = data as { orderId?: string; guestToken?: string } | null;
@@ -126,5 +193,6 @@ export async function placeGuestOrder(input: {
   revalidatePath("/shop");
   revalidatePath("/product/[slug]", "page");
   revalidatePath("/dashboard/orders");
+  revalidatePath("/dashboard/promos");
   return { error: null, orderId };
 }

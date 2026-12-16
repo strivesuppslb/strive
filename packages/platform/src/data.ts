@@ -5,6 +5,8 @@ import type {
   ProductOptionGroup,
   ProductTerm,
   Profile,
+  PromoCode,
+  SavedAddress,
   StoreOptionGroup,
   StoreOrder,
 } from "@repo/commerce";
@@ -54,6 +56,10 @@ type OrderRow = {
   city: string;
   address: string;
   notes: string | null;
+  subtotal_cents?: number | null;
+  discount_cents?: number | null;
+  promo_code?: string | null;
+  promo_discount_percent?: number | null;
   total_cents: number;
   created_at: string;
   profiles: { email: string } | { email: string }[] | null;
@@ -132,6 +138,10 @@ function mapOrder(row: OrderRow): StoreOrder {
     city: row.city,
     address: row.address,
     notes: row.notes,
+    subtotalCents: row.subtotal_cents ?? row.total_cents,
+    discountCents: row.discount_cents ?? 0,
+    promoCode: row.promo_code ?? null,
+    promoDiscountPercent: row.promo_discount_percent ?? null,
     totalCents: row.total_cents,
     createdAt: row.created_at,
     isGuest: row.user_id === null,
@@ -573,7 +583,8 @@ export const getSessionProfile = cache(async (): Promise<Profile | null> => {
 });
 
 const orderSelect = `
-  id, user_id, status, payment_method, customer_name, customer_email, phone, city, address, notes, total_cents, created_at,
+  id, user_id, status, payment_method, customer_name, customer_email, phone, city, address, notes,
+  subtotal_cents, discount_cents, promo_code, promo_discount_percent, total_cents, created_at,
   profiles (email),
   order_items (id, product_name, quantity, unit_price_cents)
 `;
@@ -610,6 +621,38 @@ export async function getMyOrders() {
   return (data as OrderRow[]).map(mapOrder);
 }
 
+type AddressRow = {
+  id: string;
+  label: string;
+  phone: string;
+  city: string;
+  address: string;
+  notes: string | null;
+  is_default: boolean;
+};
+
+export async function getMyAddresses(): Promise<SavedAddress[]> {
+  const profile = await getSessionProfile();
+  if (!profile) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customer_addresses")
+    .select("id, label, phone, city, address, notes, is_default")
+    .eq("user_id", profile.id)
+    .order("is_default", { ascending: false })
+    .order("updated_at", { ascending: false });
+  if (error || !data) return [];
+  return (data as AddressRow[]).map((row) => ({
+    id: row.id,
+    label: row.label ?? "",
+    phone: row.phone,
+    city: row.city,
+    address: row.address,
+    notes: row.notes,
+    isDefault: Boolean(row.is_default),
+  }));
+}
+
 export async function getBrandOrders() {
   if (!isSupabaseConfigured()) return [];
   const [brand, supabase] = await Promise.all([getBrand(), createClient()]);
@@ -640,4 +683,34 @@ export async function getBrandUsers() {
     );
   }
   return (data as ProfileRow[]).map(mapProfile);
+}
+
+type PromoCodeRow = {
+  id: string;
+  code: string;
+  discount_percent: number;
+  expires_at: string | null;
+  is_active: boolean;
+  usage_count: number;
+  created_at: string;
+};
+
+export async function getBrandPromoCodes(): Promise<PromoCode[]> {
+  if (!isSupabaseConfigured()) return [];
+  const [brand, supabase] = await Promise.all([getBrand(), createClient()]);
+  const { data, error } = await supabase
+    .from("promo_codes")
+    .select("id, code, discount_percent, expires_at, is_active, usage_count, created_at")
+    .eq("brand_id", brand.id)
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return (data as PromoCodeRow[]).map((row) => ({
+    id: row.id,
+    code: row.code,
+    discountPercent: row.discount_percent,
+    expiresAt: row.expires_at,
+    isActive: Boolean(row.is_active),
+    usageCount: row.usage_count ?? 0,
+    createdAt: row.created_at,
+  }));
 }

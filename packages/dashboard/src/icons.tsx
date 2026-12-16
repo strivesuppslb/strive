@@ -14,7 +14,8 @@ export type IconName =
   | "x"
   | "search"
   | "catalog"
-  | "star";
+  | "star"
+  | "tag";
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {
   const common = {
@@ -132,6 +133,13 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
       return (
         <svg {...common}>
           <path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.9 7.2 18.4l.9-5.4L4.2 9.2l5.4-.8L12 3.5z" />
+        </svg>
+      );
+    case "tag":
+      return (
+        <svg {...common}>
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <circle cx="7" cy="7" r="1.25" fill="currentColor" stroke="none" />
         </svg>
       );
   }

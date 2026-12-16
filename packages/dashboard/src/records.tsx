@@ -3,6 +3,8 @@
 import {
   ORDER_STATUSES,
   formatMoney,
+  formatOrderDate,
+  formatOrderTime,
   paymentLabel,
   statusLabel,
   type OrderStatus,
@@ -18,6 +20,7 @@ type ActionResult = { error: string | null };
 export function UserManager({
   users,
   currentUserId,
+  lastOrderByEmail = {},
   renameAction,
   roleAction,
   deleteAction,
@@ -26,6 +29,7 @@ export function UserManager({
 }: {
   users: Profile[];
   currentUserId: string;
+  lastOrderByEmail?: Record<string, string>;
   renameAction: (userId: string, fullName: string) => Promise<ActionResult>;
   roleAction: (userId: string, role: "customer" | "admin") => Promise<ActionResult>;
   deleteAction: (userId: string) => Promise<ActionResult>;
@@ -50,6 +54,7 @@ export function UserManager({
             <tr>
               <th>Name</th>
               <th>Email</th>
+              <th>Last order</th>
               <th>Role</th>
               <th className="cms-actions-head">Actions</th>
             </tr>
@@ -57,13 +62,14 @@ export function UserManager({
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan={4}>No customers yet. They show up after signup once they belong to this store.</td>
+                <td colSpan={5}>No customers yet. They show up after signup once they belong to this store.</td>
               </tr>
             ) : (
               users.map((user) => (
                 <UserRow
                   key={user.id}
                   user={user}
+                  lastOrderAt={lastOrderByEmail[user.email.toLowerCase()] ?? null}
                   isSelf={user.id === currentUserId}
                   onError={setError}
                   run={run}
@@ -115,6 +121,7 @@ export function UserManager({
 
 function UserRow({
   user,
+  lastOrderAt,
   isSelf,
   onError,
   run,
@@ -124,6 +131,7 @@ function UserRow({
   canManageAccounts,
 }: {
   user: Profile;
+  lastOrderAt: string | null;
   isSelf: boolean;
   onError: (message: string | null) => void;
   run: (task: Promise<ActionResult>) => Promise<ActionResult>;
@@ -148,6 +156,16 @@ function UserRow({
         />
       </td>
       <td>{user.email}</td>
+      <td className="cms-date-cell">
+        {lastOrderAt ? (
+          <time dateTime={lastOrderAt}>
+            <div>{formatOrderDate(lastOrderAt)}</div>
+            <div className="cms-muted">{formatOrderTime(lastOrderAt)}</div>
+          </time>
+        ) : (
+          <span className="cms-muted">—</span>
+        )}
+      </td>
       <td>
         <select
           value={user.role}
@@ -200,6 +218,7 @@ export function OrderTable({
           <thead>
             <tr>
               <th>Order</th>
+              <th>Date</th>
               <th>Customer</th>
               <th>Delivery</th>
               <th>Payment</th>
@@ -210,19 +229,24 @@ export function OrderTable({
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={6}>No orders yet.</td>
+                <td colSpan={7}>No orders yet.</td>
               </tr>
             ) : (
               orders.map((order) => (
                 <tr key={order.id}>
                   <td>
-                    <div>{order.id.slice(0, 8).toUpperCase()}</div>
-                    <div className="cms-muted">
-                      {new Date(order.createdAt).toLocaleString()}
+                    <div>
+                      <strong>#{order.id.slice(0, 8).toUpperCase()}</strong>
                     </div>
                     <div className="cms-muted">
                       {order.items.map((item) => `${item.quantity}× ${item.productName}`).join(", ")}
                     </div>
+                  </td>
+                  <td className="cms-date-cell">
+                    <time dateTime={order.createdAt}>
+                      <div>{formatOrderDate(order.createdAt)}</div>
+                      <div className="cms-muted">{formatOrderTime(order.createdAt)}</div>
+                    </time>
                   </td>
                   <td>
                     <div>
@@ -243,7 +267,14 @@ export function OrderTable({
                     {order.notes ? <div className="cms-muted">{order.notes}</div> : null}
                   </td>
                   <td>{paymentLabel(order.paymentMethod)}</td>
-                  <td>{formatMoney(order.totalCents, currency)}</td>
+                  <td>
+                    <div>{formatMoney(order.totalCents, currency)}</div>
+                    {order.promoCode && (order.discountCents ?? 0) > 0 ? (
+                      <div className="cms-muted">
+                        {order.promoCode} (-{order.promoDiscountPercent}% · -{formatMoney(order.discountCents ?? 0, currency)})
+                      </div>
+                    ) : null}
+                  </td>
                   <td>
                     <select
                       className="cms-status"

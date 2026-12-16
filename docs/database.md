@@ -12,6 +12,9 @@ Migrations are imperative SQL files applied in timestamp order:
 4. `20261016223000_flexible_catalog.sql` — Introduces flexible taxonomy (`catalog_groups`, `catalog_terms`, `product_terms`) and `products.featured`; migrates existing categories/brands into `catalog_groups` & `catalog_terms`.
 5. `20261016231500_option_prices.sql` — Adds `product_option_values.price_cents` (`null` or `> 0`) and updates `private.place_order` to compute unit price from priced options (sum of priced selected options, else `products.price_cents`).
 6. `20261016233000_catalog_images.sql` — Adds `catalog_terms.image_url`, creates/updates public Storage bucket `catalog` (2 MB limit, `image/webp` only), and configures `storage.objects` RLS policies scoped to `<brand_id>/...`.
+7. `20261216114500_guest_checkout.sql` — Adds guest checkout columns (`orders.customer_email`, `orders.guest_token`) and RPCs (`place_guest_order`, `get_guest_order`).
+8. `20261216164500_customer_addresses.sql` — Adds `public.customer_addresses` (per-user RLS) and `public.save_customer_address(...)` (`SECURITY INVOKER`) for saving and reusing delivery locations at checkout.
+9. `20261216171500_promo_codes.sql` — Adds `public.promo_codes` (admin-only RLS), order discount columns (`subtotal_cents`, `discount_cents`, `promo_code`, `promo_discount_percent`), `public.validate_promo_code(...)`, and promo-aware `place_order` / `place_guest_order` RPCs.
 
 > **Note on legacy tables:** `categories` and `catalog_brands` (and `products.category_id` / `products.catalog_brand_id`) were superseded by `catalog_groups` / `catalog_terms` / `product_terms`. The app reads and writes the flexible `catalog_*` tables and keeps `products.category` populated as a display fallback.
 
@@ -33,6 +36,8 @@ Migrations are imperative SQL files applied in timestamp order:
 | `public.product_option_values` | Options enabled on a product + optional price override | Composite PK `(product_id, value_id)`; `price_cents` nullable (`> 0` when set) |
 | `public.orders` | Customer orders | `status` (`pending` \| `confirmed` \| `fulfilled` \| `cancelled`); `payment_method` (`cash` \| `transfer`); `total_cents >= 0`; `user_id` set null on delete |
 | `public.order_items` | Immutable snapshot of ordered lines | `quantity` 1..20; `unit_price_cents > 0`; `product_name` includes formatted option label; `options` JSONB |
+| `public.customer_addresses` | Saved customer delivery locations | References `profiles(id)` cascade; `label`, `phone`, `city`, `address`, `notes`, `is_default` (unique partial index per user); strict per-user RLS |
+| `public.promo_codes` | Brand-scoped checkout promo codes | Unique `(brand_id, code)` uppercase `^[A-Z0-9_-]{2,40}$`; `discount_percent` 1..100; optional `expires_at`; `is_active`; `usage_count`; admin-only RLS |
 
 ---
 
@@ -55,6 +60,8 @@ Migrations are imperative SQL files applied in timestamp order:
 | `public.update_brand_copy(p_brand_slug, p_tagline, p_transfer)` | `authenticated` (admin) | Updates `brands.tagline` (<= 120 chars) and `transfer_instructions` (<= 800 chars) |
 | `public.attach_customer(p_brand_slug, p_user_id)` | `authenticated` (admin) | Inserts `(brand_id, user_id)` into `brand_customers` |
 | `public.mark_email_verified()` | `authenticated` | Sets `profiles.email_verified_at = coalesce(email_verified_at, now())` for `auth.uid()` |
+| `public.save_customer_address(...)` | `authenticated` (`SECURITY INVOKER`) | Deduplicates and saves a delivery address in `public.customer_addresses` under caller's RLS, optionally marking it as default |
+| `public.validate_promo_code(p_brand_slug, p_code)` | `anon`, `authenticated` | Validates a single promo code for checkout without exposing the `promo_codes` table |
 
 ### Table RLS Summary
 - **Public read (`anon`, `authenticated`):** `brands`, active `products` (admins also see inactive products for their brand), `catalog_groups`, `catalog_terms`, `product_terms`, `option_groups`, `option_values`, `product_option_values`.

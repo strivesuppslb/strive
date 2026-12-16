@@ -700,6 +700,136 @@
   align-items: center;
 }
 
+.cms-promo-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.cms-pill-btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cms-promo-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cms-btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.cms-promo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cms-promo-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cms-promo-chip:hover {
+  border-color: #94a3b8;
+  color: var(--text);
+}
+
+.cms-promo-chip[data-active="true"] {
+  background: var(--accent-soft);
+  border-color: #bfdbfe;
+  color: var(--accent);
+}
+
+.cms-promo-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.cms-promo-seg button {
+  flex: 1;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cms-promo-seg button[data-active="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.cms-table tbody tr[data-editing="true"] td {
+  background: var(--accent-soft);
+}
+
+.cms-date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cms-date-cell > time > div:first-child {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.cms-date-cell .cms-muted {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.cms-recent-orders {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cms-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cms-recent-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .cms-icon-btn {
   width: 34px;
   height: 34px;

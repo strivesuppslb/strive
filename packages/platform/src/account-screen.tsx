@@ -1,6 +1,12 @@
 "use client";
 
-import { formatMoney, paymentLabel, statusLabel, type StoreOrder } from "@repo/commerce";
+import {
+  formatMoney,
+  formatOrderDateTime,
+  paymentLabel,
+  statusLabel,
+  type StoreOrder,
+} from "@repo/commerce";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sendVerificationEmail } from "./send-verification";
@@ -300,6 +306,9 @@ export function AccountScreen({
                   <span className="account-status-pill" data-status={order.status}>
                     {statusLabel(order.status)}
                   </span>
+                  <time className="account-order-date" dateTime={order.createdAt}>
+                    {formatOrderDateTime(order.createdAt)}
+                  </time>
                 </div>
                 <p className="account-order-items">
                   {order.items.map((item) => `${item.quantity}× ${item.productName}`).join(", ")}

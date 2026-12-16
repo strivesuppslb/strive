@@ -1,10 +1,23 @@
 import { UserManager } from "@repo/dashboard";
 import { createUser, deleteUser, renameUser, setUserRole } from "@repo/platform/actions/admin";
 import { hasServiceRole } from "@/lib/config";
-import { getBrandUsers, getSessionProfile } from "@/lib/data";
+import { getBrandOrders, getBrandUsers, getSessionProfile } from "@/lib/data";
 
 export default async function UsersPage() {
-  const [users, profile] = await Promise.all([getBrandUsers(), getSessionProfile()]);
+  const [users, orders, profile] = await Promise.all([
+    getBrandUsers(),
+    getBrandOrders(),
+    getSessionProfile(),
+  ]);
+
+  const lastOrderByEmail: Record<string, string> = {};
+  for (const order of orders) {
+    const key = order.email.trim().toLowerCase();
+    if (!key) continue;
+    if (!lastOrderByEmail[key]) {
+      lastOrderByEmail[key] = order.createdAt;
+    }
+  }
 
   return (
     <>
@@ -17,6 +30,7 @@ export default async function UsersPage() {
       <UserManager
         users={users}
         currentUserId={profile?.id ?? ""}
+        lastOrderByEmail={lastOrderByEmail}
         renameAction={renameUser}
         roleAction={setUserRole}
         deleteAction={deleteUser}

@@ -129,6 +129,21 @@ export function renderNewOrderEmail({ brand, order }: { brand: Brand; order: Sto
     })
     .join("");
 
+  const promoDiscountRowHtml =
+    order.promoCode && (order.discountCents ?? 0) > 0
+      ? `
+        <tr>
+          <td colspan="2" style="padding:10px 0 6px 0;border-top:1px solid #1f241c;font-size:13px;color:#a7ad9e;">
+            Promo <strong style="color:#c8ff2c;">${escapeHtml(order.promoCode)}</strong>${
+              order.promoDiscountPercent ? ` (-${order.promoDiscountPercent}%)` : ""
+            }
+          </td>
+          <td style="padding:10px 0 6px 0;border-top:1px solid #1f241c;text-align:right;font-size:13px;font-weight:700;color:#c8ff2c;white-space:nowrap;">
+            -${escapeHtml(formatMoney(order.discountCents ?? 0, brand.currency))}
+          </td>
+        </tr>`
+      : "";
+
   const transferNoticeHtml =
     order.paymentMethod === "transfer"
       ? `
@@ -341,6 +356,7 @@ export function renderNewOrderEmail({ brand, order }: { brand: Brand; order: Sto
                   <td class="card-pad" style="padding:4px 24px 8px 24px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${itemsHtml}
+                      ${promoDiscountRowHtml}
                     </table>
                   </td>
                 </tr>
@@ -409,6 +425,11 @@ export function renderNewOrderEmail({ brand, order }: { brand: Brand; order: Sto
     "",
     `ITEMS (${itemCountLabel})`,
     itemsText,
+    ...(order.promoCode && (order.discountCents ?? 0) > 0
+      ? [
+          `PROMO: ${order.promoCode}${order.promoDiscountPercent ? ` (-${order.promoDiscountPercent}%)` : ""} — -${formatMoney(order.discountCents ?? 0, brand.currency)}`,
+        ]
+      : []),
     "",
     `TOTAL DUE: ${totalFormatted}`,
     "",

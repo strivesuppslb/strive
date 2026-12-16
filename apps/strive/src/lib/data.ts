@@ -10,9 +10,11 @@ setPreviewCatalog({
 export {
   getBrand,
   getBrandOrders,
+  getBrandPromoCodes,
   getBrandUsers,
   getCatalogGroups,
   getGuestOrder,
+  getMyAddresses,
   getMyOrders,
   getOptionGroups,
   getOrder,

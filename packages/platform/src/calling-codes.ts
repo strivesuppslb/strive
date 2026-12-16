@@ -250,3 +250,34 @@ export function formatPhone(iso: string, nationalNumber: string) {
   if (!dial || digits.length < 6 || digits.length > 14) return null;
   return `${dial}${digits}`;
 }
+
+const DEFAULT_COUNTRY_CODE = CALLING_CODES.find((country) => country.iso === "LB") ?? CALLING_CODES[0];
+
+const CODES_BY_DIAL_LENGTH = [...CALLING_CODES].sort((a, b) => {
+  if (b.dial.length !== a.dial.length) return b.dial.length - a.dial.length;
+  if (a.iso === "LB") return -1;
+  if (b.iso === "LB") return 1;
+  if (a.iso === "US") return -1;
+  if (b.iso === "US") return 1;
+  return a.name.localeCompare(b.name);
+});
+
+export function splitPhone(value: string): {
+  country: CallingCode;
+  national: string;
+  matched: boolean;
+} {
+  const raw = value.trimStart();
+  if (!raw) {
+    return { country: DEFAULT_COUNTRY_CODE, national: "", matched: false };
+  }
+  if (raw.startsWith("+")) {
+    for (const country of CODES_BY_DIAL_LENGTH) {
+      if (raw.startsWith(country.dial)) {
+        const rest = raw.slice(country.dial.length).replace(/^ /, "");
+        return { country, national: rest, matched: true };
+      }
+    }
+  }
+  return { country: DEFAULT_COUNTRY_CODE, national: raw, matched: false };
+}
