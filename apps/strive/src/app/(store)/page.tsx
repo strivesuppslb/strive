@@ -16,6 +16,8 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: { absolute: DEFAULT_TITLE },
   description: DEFAULT_DESCRIPTION,

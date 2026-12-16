@@ -5018,3 +5018,56 @@ button, input, textarea, select { font: inherit; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Top Navigation Progress Bar ---------- */
+
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.nav-progress[data-phase="loading"] {
+  opacity: 1;
+  transition: opacity 90ms ease;
+}
+
+.nav-progress[data-phase="finishing"] {
+  opacity: 0;
+  transition: opacity 220ms ease 90ms;
+}
+
+.nav-progress-bar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #5ec900 0%, var(--lime) 65%, #c4ff6b 100%);
+  box-shadow:
+    0 0 10px rgba(124, 232, 0, 0.72),
+    0 0 4px rgba(124, 232, 0, 0.9);
+  border-radius: 0 999px 999px 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nav-progress[data-phase="idle"] .nav-progress-bar {
+  transition: none;
+}
+
+.nav-progress[data-phase="finishing"] .nav-progress-bar {
+  transition: transform 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress,
+  .nav-progress-bar {
+    transition-duration: 0.01ms !important;
+  }
+}

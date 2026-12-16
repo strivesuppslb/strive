@@ -5,6 +5,8 @@ import { AccountScreen } from "@repo/platform/account";
 import { updateMyName, updateMyPassword } from "@repo/platform/actions/account";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Account & Orders",
   description: "Sign in to manage your Strive Lebanon profile and track your supplement orders.",

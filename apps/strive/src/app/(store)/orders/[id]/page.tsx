@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Order Receipt",
   description: "View your Strive Lebanon order confirmation and delivery details.",

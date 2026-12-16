@@ -1,3 +1,4 @@
+import { NavigationProgress } from "@/components/navigation-progress";
 import { PlatformRoot } from "@repo/platform/root";
 import {
   DEFAULT_DESCRIPTION,
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
+        <NavigationProgress />
         <PlatformRoot>{children}</PlatformRoot>
       </body>
     </html>

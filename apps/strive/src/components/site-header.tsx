@@ -3,6 +3,7 @@
 import { AccountNav } from "@repo/platform/account-nav";
 import { MenuDropdowns, type MenuLink } from "@repo/platform/menu-dropdowns";
 import { MenuSearch, type MenuSearchProduct } from "@repo/platform/menu-search";
+import { useHeaderSession } from "@repo/platform/use-header-session";
 import { useCart } from "@/components/cart-provider";
 import { BrandLockup } from "@/components/mark";
 import Link from "next/link";
@@ -10,18 +11,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
 export function SiteHeader({
-  accountName,
-  isAdmin = false,
+  brandId,
   products,
   currency,
   menus,
 }: {
-  accountName: string | null;
-  isAdmin?: boolean;
+  brandId: string;
   products: MenuSearchProduct[];
   currency: string;
   menus: { label: string; items: MenuLink[] }[];
 }) {
+  const { accountName, isAdmin } = useHeaderSession(brandId);
   const { count } = useCart();
   const pathname = usePathname();
   const [openedAtPath, setOpenedAtPath] = useState<string | null>(null);

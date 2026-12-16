@@ -2,6 +2,8 @@ import { CartView } from "@/components/cart-view";
 import { getBrand, getCatalogGroups, getProducts } from "@/lib/data";
 import type { Metadata } from "next";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "Shopping Cart",
   description:

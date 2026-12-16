@@ -8,9 +8,16 @@ import type {
   StoreOptionGroup,
   StoreOrder,
 } from "@repo/commerce";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { brandSlug, isSupabaseConfigured } from "./config";
 import { getPreviewCatalog, resolveProductImage } from "./preview";
+import { createPublicClient } from "./supabase/public";
 import { createClient } from "./supabase/server";
+
+export function catalogCacheTag(slug = brandSlug) {
+  return `catalog:${slug}`;
+}
 
 type ProductRow = {
   id: string;
@@ -58,7 +65,25 @@ type OrderRow = {
   }[];
 };
 
-function mapProduct(row: ProductRow): Product {
+type ProductTermAssignment = {
+  product_id: string;
+  term_id: string;
+};
+
+type ProductOptionAssignment = {
+  product_id: string;
+  value_id: string;
+  price_cents: number | null;
+};
+
+type PublicCatalogSnapshot = {
+  brand: Brand;
+  groups: CatalogGroup[];
+  optionGroups: StoreOptionGroup[];
+  products: Product[];
+};
+
+function mapProduct(row: ProductRow, resolveImage = true): Product {
   return {
     id: row.id,
     brandId: row.brand_id,
@@ -72,7 +97,7 @@ function mapProduct(row: ProductRow): Product {
     selectedTermIds: [],
     options: [],
     selectedOptionIds: [],
-    imageUrl: resolveProductImage(row.slug, row.image_url),
+    imageUrl: resolveImage ? resolveProductImage(row.slug, row.image_url) : row.image_url,
     stock: row.stock,
     isActive: row.is_active,
   };
@@ -119,140 +144,65 @@ function mapOrder(row: OrderRow): StoreOrder {
   };
 }
 
-export async function getBrand(): Promise<Brand> {
-  if (!isSupabaseConfigured()) {
-    const preview = getPreviewCatalog();
-    if (!preview) {
-      throw new Error("Connect Supabase, or register a preview catalog for this store.");
-    }
-    return preview.brand;
-  }
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("brands")
-    .select("id, slug, name, tagline, currency, transfer_instructions")
-    .eq("slug", brandSlug)
-    .single();
-
-  if (error || !data) {
-    throw new Error(`Store "${brandSlug}" was not found. Apply the Supabase migration first.`);
-  }
-
-  return {
-    id: data.id,
-    slug: data.slug,
-    name: data.name,
-    tagline: data.tagline,
-    currency: data.currency,
-    transferInstructions: data.transfer_instructions,
-  };
-}
-
-export async function getCatalogGroups(): Promise<CatalogGroup[]> {
-  if (!isSupabaseConfigured()) return getPreviewCatalog()?.groups ?? [];
-  const brand = await getBrand();
-  const supabase = await createClient();
-  const { data: groups, error } = await supabase
-    .from("catalog_groups")
-    .select("id, name, slug")
-    .eq("brand_id", brand.id)
-    .order("name");
-  if (error || !groups) return [];
-  const ids = groups.map((group) => group.id);
-  const termsQuery = ids.length
-    ? await supabase.from("catalog_terms").select("id, group_id, name, slug, featured, image_url").in("group_id", ids).order("name")
-    : { data: [], error: null };
-  const terms = termsQuery.error
-    ? (
-        await supabase.from("catalog_terms").select("id, group_id, name, slug, featured").in("group_id", ids).order("name")
-      ).data?.map((term) => ({ ...term, image_url: null as string | null }))
-    : termsQuery.data;
-  return groups.map((group) => ({
-    id: group.id,
-    name: group.name,
-    slug: group.slug,
-    terms: (terms ?? [])
-      .filter((term) => term.group_id === group.id)
-      .map((term) => ({
-        id: term.id,
-        name: term.name,
-        slug: term.slug,
-        featured: Boolean(term.featured),
-        imageUrl: term.image_url ?? null,
-      })),
-  }));
-}
-
-export async function getOptionGroups(): Promise<StoreOptionGroup[]> {
-  if (!isSupabaseConfigured()) return [];
-  const brand = await getBrand();
-  const supabase = await createClient();
-  const { data: groups, error } = await supabase
-    .from("option_groups")
-    .select("id, name")
-    .eq("brand_id", brand.id)
-    .order("name");
-  if (error || !groups) return [];
-  const ids = groups.map((group) => group.id);
-  const { data: values } = ids.length
-    ? await supabase.from("option_values").select("id, group_id, name").in("group_id", ids).order("name")
-    : { data: [] };
-  return groups.map((group) => ({
-    id: group.id,
-    name: group.name,
-    values: (values ?? [])
-      .filter((value) => value.group_id === group.id)
-      .map((value) => ({ id: value.id, name: value.name })),
-  }));
-}
-
-async function withCatalog(products: Product[]) {
-  const groups = await getCatalogGroups();
-  const optionGroups = await getOptionGroups();
+function assembleProducts(
+  products: Product[],
+  groups: CatalogGroup[],
+  optionGroups: StoreOptionGroup[],
+  termAssignments: ProductTermAssignment[],
+  optionAssignments: ProductOptionAssignment[],
+): Product[] {
   const valueName = new Map(
-    optionGroups.flatMap((group) => group.values.map((value) => [value.id, { group: group.name, value: value.name }])),
+    optionGroups.flatMap((group) =>
+      group.values.map((value) => [value.id, { group: group.name, value: value.name }]),
+    ),
   );
   const termName = new Map(
     groups.flatMap((group) =>
       group.terms.map((term) => [
         term.id,
-        { id: term.id, group: group.name, groupSlug: group.slug, name: term.name, slug: term.slug } satisfies ProductTerm,
+        {
+          id: term.id,
+          group: group.name,
+          groupSlug: group.slug,
+          name: term.name,
+          slug: term.slug,
+        } satisfies ProductTerm,
       ]),
     ),
   );
-  const supabase = await createClient();
-  const ids = products.map((product) => product.id);
-  const assignedQuery = ids.length
-    ? await supabase.from("product_terms").select("product_id, term_id").in("product_id", ids)
-    : { data: [] };
-  const priced = ids.length
-    ? await supabase.from("product_option_values").select("product_id, value_id, price_cents").in("product_id", ids)
-    : { data: [], error: null };
-  const chosen = priced.error
-    ? (
-        await supabase.from("product_option_values").select("product_id, value_id").in("product_id", ids)
-      ).data?.map((item) => ({ ...item, price_cents: null as number | null }))
-    : priced.data;
+
+  const termsByProduct = new Map<string, ProductTerm[]>();
+  for (const item of termAssignments) {
+    const term = termName.get(item.term_id);
+    if (!term) continue;
+    const list = termsByProduct.get(item.product_id);
+    if (list) list.push(term);
+    else termsByProduct.set(item.product_id, [term]);
+  }
+
+  const optionsByProduct = new Map<string, ProductOptionAssignment[]>();
+  for (const item of optionAssignments) {
+    const list = optionsByProduct.get(item.product_id);
+    if (list) list.push(item);
+    else optionsByProduct.set(item.product_id, [item]);
+  }
 
   return products.map((product) => {
-    const selected = (chosen ?? []).filter((item) => item.product_id === product.id);
+    const selected = optionsByProduct.get(product.id) ?? [];
     const grouped = new Map<string, { name: string; priceCents: number | null }[]>();
     for (const item of selected) {
       const match = valueName.get(item.value_id);
       if (!match) continue;
-      grouped.set(match.group, [
-        ...(grouped.get(match.group) ?? []),
-        { name: match.value, priceCents: item.price_cents ?? null },
-      ]);
+      const list = grouped.get(match.group);
+      const entry = { name: match.value, priceCents: item.price_cents ?? null };
+      if (list) list.push(entry);
+      else grouped.set(match.group, [entry]);
     }
     const options: ProductOptionGroup[] = [...grouped.entries()].map(([group, values]) => ({
       group,
       values: values.sort((a, b) => a.name.localeCompare(b.name)),
     }));
-    const terms = (assignedQuery.data ?? [])
-      .filter((item) => item.product_id === product.id)
-      .map((item) => termName.get(item.term_id))
-      .filter((term): term is ProductTerm => Boolean(term));
+    const terms = termsByProduct.get(product.id) ?? [];
     return {
       ...product,
       category: terms[0]?.name ?? product.category,
@@ -268,24 +218,321 @@ async function withCatalog(products: Product[]) {
   });
 }
 
-export async function getProducts(options?: { includeHidden?: boolean }) {
+type QueryClient = ReturnType<typeof createPublicClient>;
+
+async function fetchCatalogRelations(
+  supabase: QueryClient,
+  brandId: string,
+  productRows: ProductRow[],
+  resolveImages: boolean,
+): Promise<{
+  groups: CatalogGroup[];
+  optionGroups: StoreOptionGroup[];
+  products: Product[];
+}> {
+  const [catalogGroupsRes, optionGroupsRes] = await Promise.all([
+    supabase.from("catalog_groups").select("id, name, slug").eq("brand_id", brandId).order("name"),
+    supabase.from("option_groups").select("id, name").eq("brand_id", brandId).order("name"),
+  ]);
+
+  const rawGroups = catalogGroupsRes.error || !catalogGroupsRes.data ? [] : catalogGroupsRes.data;
+  const rawOptionGroups = optionGroupsRes.error || !optionGroupsRes.data ? [] : optionGroupsRes.data;
+
+  const groupIds = rawGroups.map((group) => group.id);
+  const optionGroupIds = rawOptionGroups.map((group) => group.id);
+  const productIds = productRows.map((product) => product.id);
+
+  const [termsRes, optionValuesRes, productTermsRes, productOptionsRes] = await Promise.all([
+    groupIds.length > 0
+      ? supabase
+          .from("catalog_terms")
+          .select("id, group_id, name, slug, featured, image_url")
+          .in("group_id", groupIds)
+          .order("name")
+      : Promise.resolve({ data: [], error: null }),
+    optionGroupIds.length > 0
+      ? supabase
+          .from("option_values")
+          .select("id, group_id, name")
+          .in("group_id", optionGroupIds)
+          .order("name")
+      : Promise.resolve({ data: [], error: null }),
+    productIds.length > 0
+      ? supabase.from("product_terms").select("product_id, term_id").in("product_id", productIds)
+      : Promise.resolve({ data: [], error: null }),
+    productIds.length > 0
+      ? supabase
+          .from("product_option_values")
+          .select("product_id, value_id, price_cents")
+          .in("product_id", productIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  const [termsData, chosenOptions] = await Promise.all([
+    termsRes.error
+      ? supabase
+          .from("catalog_terms")
+          .select("id, group_id, name, slug, featured")
+          .in("group_id", groupIds)
+          .order("name")
+          .then((res) => (res.data ?? []).map((term) => ({ ...term, image_url: null as string | null })))
+      : Promise.resolve(termsRes.data ?? []),
+    productOptionsRes.error
+      ? supabase
+          .from("product_option_values")
+          .select("product_id, value_id")
+          .in("product_id", productIds)
+          .then((res) => (res.data ?? []).map((item) => ({ ...item, price_cents: null as number | null })))
+      : Promise.resolve(productOptionsRes.data ?? []),
+  ]);
+
+  const termsByGroup = new Map<string, CatalogGroup["terms"]>();
+  for (const term of termsData) {
+    const mapped = {
+      id: term.id,
+      name: term.name,
+      slug: term.slug,
+      featured: Boolean(term.featured),
+      imageUrl: term.image_url ?? null,
+    };
+    const list = termsByGroup.get(term.group_id);
+    if (list) list.push(mapped);
+    else termsByGroup.set(term.group_id, [mapped]);
+  }
+
+  const groups: CatalogGroup[] = rawGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    slug: group.slug,
+    terms: termsByGroup.get(group.id) ?? [],
+  }));
+
+  const valuesByGroup = new Map<string, StoreOptionGroup["values"]>();
+  for (const value of optionValuesRes.data ?? []) {
+    const mapped = { id: value.id, name: value.name };
+    const list = valuesByGroup.get(value.group_id);
+    if (list) list.push(mapped);
+    else valuesByGroup.set(value.group_id, [mapped]);
+  }
+
+  const optionGroups: StoreOptionGroup[] = rawOptionGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    values: valuesByGroup.get(group.id) ?? [],
+  }));
+
+  const products = assembleProducts(
+    productRows.map((row) => mapProduct(row, resolveImages)),
+    groups,
+    optionGroups,
+    (productTermsRes.data ?? []) as ProductTermAssignment[],
+    chosenOptions as ProductOptionAssignment[],
+  );
+
+  return { groups, optionGroups, products };
+}
+
+async function loadPublicCatalogRaw(slug: string): Promise<PublicCatalogSnapshot> {
+  const supabase = createPublicClient();
+  const { data: brandRow, error: brandError } = await supabase
+    .from("brands")
+    .select("id, slug, name, tagline, currency, transfer_instructions")
+    .eq("slug", slug)
+    .single();
+
+  if (brandError || !brandRow) {
+    throw new Error(`Store "${slug}" was not found. Apply the Supabase migration first.`);
+  }
+
+  const brand: Brand = {
+    id: brandRow.id,
+    slug: brandRow.slug,
+    name: brandRow.name,
+    tagline: brandRow.tagline,
+    currency: brandRow.currency,
+    transferInstructions: brandRow.transfer_instructions,
+  };
+
+  const [productsRes, catalogGroupsRes, optionGroupsRes] = await Promise.all([
+    supabase
+      .from("products")
+      .select("*")
+      .eq("brand_id", brand.id)
+      .eq("is_active", true)
+      .order("name"),
+    supabase.from("catalog_groups").select("id, name, slug").eq("brand_id", brand.id).order("name"),
+    supabase.from("option_groups").select("id, name").eq("brand_id", brand.id).order("name"),
+  ]);
+
+  if (productsRes.error) throw new Error(productsRes.error.message);
+
+  const productRows = (productsRes.data ?? []) as ProductRow[];
+  const rawGroups = catalogGroupsRes.error || !catalogGroupsRes.data ? [] : catalogGroupsRes.data;
+  const rawOptionGroups = optionGroupsRes.error || !optionGroupsRes.data ? [] : optionGroupsRes.data;
+
+  const groupIds = rawGroups.map((group) => group.id);
+  const optionGroupIds = rawOptionGroups.map((group) => group.id);
+  const productIds = productRows.map((product) => product.id);
+
+  const [termsRes, optionValuesRes, productTermsRes, productOptionsRes] = await Promise.all([
+    groupIds.length > 0
+      ? supabase
+          .from("catalog_terms")
+          .select("id, group_id, name, slug, featured, image_url")
+          .in("group_id", groupIds)
+          .order("name")
+      : Promise.resolve({ data: [], error: null }),
+    optionGroupIds.length > 0
+      ? supabase
+          .from("option_values")
+          .select("id, group_id, name")
+          .in("group_id", optionGroupIds)
+          .order("name")
+      : Promise.resolve({ data: [], error: null }),
+    productIds.length > 0
+      ? supabase.from("product_terms").select("product_id, term_id").in("product_id", productIds)
+      : Promise.resolve({ data: [], error: null }),
+    productIds.length > 0
+      ? supabase
+          .from("product_option_values")
+          .select("product_id, value_id, price_cents")
+          .in("product_id", productIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  const [termsData, chosenOptions] = await Promise.all([
+    termsRes.error
+      ? supabase
+          .from("catalog_terms")
+          .select("id, group_id, name, slug, featured")
+          .in("group_id", groupIds)
+          .order("name")
+          .then((res) => (res.data ?? []).map((term) => ({ ...term, image_url: null as string | null })))
+      : Promise.resolve(termsRes.data ?? []),
+    productOptionsRes.error
+      ? supabase
+          .from("product_option_values")
+          .select("product_id, value_id")
+          .in("product_id", productIds)
+          .then((res) => (res.data ?? []).map((item) => ({ ...item, price_cents: null as number | null })))
+      : Promise.resolve(productOptionsRes.data ?? []),
+  ]);
+
+  const termsByGroup = new Map<string, CatalogGroup["terms"]>();
+  for (const term of termsData) {
+    const mapped = {
+      id: term.id,
+      name: term.name,
+      slug: term.slug,
+      featured: Boolean(term.featured),
+      imageUrl: term.image_url ?? null,
+    };
+    const list = termsByGroup.get(term.group_id);
+    if (list) list.push(mapped);
+    else termsByGroup.set(term.group_id, [mapped]);
+  }
+
+  const groups: CatalogGroup[] = rawGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    slug: group.slug,
+    terms: termsByGroup.get(group.id) ?? [],
+  }));
+
+  const valuesByGroup = new Map<string, StoreOptionGroup["values"]>();
+  for (const value of optionValuesRes.data ?? []) {
+    const mapped = { id: value.id, name: value.name };
+    const list = valuesByGroup.get(value.group_id);
+    if (list) list.push(mapped);
+    else valuesByGroup.set(value.group_id, [mapped]);
+  }
+
+  const optionGroups: StoreOptionGroup[] = rawOptionGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    values: valuesByGroup.get(group.id) ?? [],
+  }));
+
+  const products = assembleProducts(
+    productRows.map((row) => mapProduct(row, false)),
+    groups,
+    optionGroups,
+    (productTermsRes.data ?? []) as ProductTermAssignment[],
+    chosenOptions as ProductOptionAssignment[],
+  );
+
+  return { brand, groups, optionGroups, products };
+}
+
+const getCachedPublicCatalog = unstable_cache(
+  async (slug: string) => loadPublicCatalogRaw(slug),
+  ["storefront-catalog-v1"],
+  {
+    revalidate: 300,
+    tags: [catalogCacheTag()],
+  },
+);
+
+const getPublicCatalogSnapshot = cache(async (): Promise<PublicCatalogSnapshot> => {
+  const snapshot = await getCachedPublicCatalog(brandSlug);
+  return {
+    ...snapshot,
+    products: snapshot.products.map((product) => ({
+      ...product,
+      imageUrl: resolveProductImage(product.slug, product.imageUrl),
+    })),
+  };
+});
+
+export const getBrand = cache(async (): Promise<Brand> => {
+  if (!isSupabaseConfigured()) {
+    const preview = getPreviewCatalog();
+    if (!preview) {
+      throw new Error("Connect Supabase, or register a preview catalog for this store.");
+    }
+    return preview.brand;
+  }
+  const snapshot = await getPublicCatalogSnapshot();
+  return snapshot.brand;
+});
+
+export const getCatalogGroups = cache(async (): Promise<CatalogGroup[]> => {
+  if (!isSupabaseConfigured()) return getPreviewCatalog()?.groups ?? [];
+  const snapshot = await getPublicCatalogSnapshot();
+  return snapshot.groups;
+});
+
+export const getOptionGroups = cache(async (): Promise<StoreOptionGroup[]> => {
+  if (!isSupabaseConfigured()) return [];
+  const snapshot = await getPublicCatalogSnapshot();
+  return snapshot.optionGroups;
+});
+
+export async function getProducts(options?: { includeHidden?: boolean }): Promise<Product[]> {
   if (!isSupabaseConfigured()) return getPreviewCatalog()?.products ?? [];
-  const brand = await getBrand();
-  const supabase = await createClient();
-  let query = supabase.from("products").select("*").eq("brand_id", brand.id).order("name");
-  if (!options?.includeHidden) query = query.eq("is_active", true);
-  const { data, error } = await query;
+  if (!options?.includeHidden) {
+    const snapshot = await getPublicCatalogSnapshot();
+    return snapshot.products;
+  }
+
+  const [brand, supabase] = await Promise.all([getBrand(), createClient()]);
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("brand_id", brand.id)
+    .order("name");
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as ProductRow[];
-  return withCatalog(rows.map(mapProduct));
+  const { products } = await fetchCatalogRelations(supabase, brand.id, rows, true);
+  return products;
 }
 
-export async function getProduct(slug: string) {
+export const getProduct = cache(async (slug: string): Promise<Product | null> => {
   const products = await getProducts();
   return products.find((product) => product.slug === slug) ?? null;
-}
+});
 
-export async function getProductById(id: string) {
+export async function getProductById(id: string): Promise<Product | null> {
   if (!isSupabaseConfigured()) {
     return getPreviewCatalog()?.products.find((product) => product.id === id) ?? null;
   }
@@ -294,11 +541,11 @@ export async function getProductById(id: string) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as ProductRow;
-  const [product] = await withCatalog([mapProduct(row)]);
-  return product;
+  const { products } = await fetchCatalogRelations(supabase, row.brand_id, [row], true);
+  return products[0] ?? null;
 }
 
-export async function getSessionProfile(): Promise<Profile | null> {
+export const getSessionProfile = cache(async (): Promise<Profile | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -323,7 +570,7 @@ export async function getSessionProfile(): Promise<Profile | null> {
   }
 
   return profile ? mapProfile(profile as ProfileRow) : null;
-}
+});
 
 const orderSelect = `
   id, user_id, status, payment_method, customer_name, customer_email, phone, city, address, notes, total_cents, created_at,
@@ -365,8 +612,7 @@ export async function getMyOrders() {
 
 export async function getBrandOrders() {
   if (!isSupabaseConfigured()) return [];
-  const brand = await getBrand();
-  const supabase = await createClient();
+  const [brand, supabase] = await Promise.all([getBrand(), createClient()]);
   const { data, error } = await supabase
     .from("orders")
     .select(orderSelect)

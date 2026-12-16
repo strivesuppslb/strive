@@ -1,10 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
 import { brandSlug, isSupabaseConfigured } from "../config";
-import { getBrand, getGuestOrder, getOrder } from "../data";
+import { catalogCacheTag, getBrand, getGuestOrder, getOrder } from "../data";
 import { sendNewOrderNotification } from "../order-email";
 import { createClient } from "../supabase/server";
 
@@ -66,6 +66,10 @@ export async function placeOrder(input: {
   const orderId = data as string;
   scheduleOrderNotification(() => getOrder(orderId));
 
+  updateTag(catalogCacheTag());
+  revalidatePath("/", "layout");
+  revalidatePath("/shop");
+  revalidatePath("/product/[slug]", "page");
   revalidatePath("/dashboard/orders");
   revalidatePath("/account");
   return { error: null, orderId };
@@ -117,6 +121,10 @@ export async function placeGuestOrder(input: {
 
   scheduleOrderNotification(() => getGuestOrder(orderId, guestToken));
 
+  updateTag(catalogCacheTag());
+  revalidatePath("/", "layout");
+  revalidatePath("/shop");
+  revalidatePath("/product/[slug]", "page");
   revalidatePath("/dashboard/orders");
   return { error: null, orderId };
 }

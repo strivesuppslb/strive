@@ -1,9 +1,9 @@
 "use server";
 
 import { slugify, type OrderStatus } from "@repo/commerce";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { brandSlug, hasServiceRole, isSupabaseConfigured } from "../config";
-import { getBrand, getBrandUsers, getSessionProfile } from "../data";
+import { catalogCacheTag, getBrand, getBrandUsers, getSessionProfile } from "../data";
 import { createAdminClient } from "../supabase/admin";
 import { createClient } from "../supabase/server";
 import { imageFromForm } from "../images";
@@ -29,10 +29,15 @@ async function assertAdmin(): Promise<Result | null> {
 }
 
 function refreshStore() {
+  updateTag(catalogCacheTag());
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/shop");
+  revalidatePath("/cart");
+  revalidatePath("/product/[slug]", "page");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/products");
+  revalidatePath("/dashboard/catalog");
   revalidatePath("/dashboard/users");
   revalidatePath("/dashboard/orders");
 }
@@ -266,6 +271,7 @@ export async function createOptionGroup(name: string): Promise<Result> {
   const supabase = await createClient();
   const { error } = await supabase.from("option_groups").insert({ brand_id: brand.id, name: cleaned });
   if (error) return { error: catalogError(error, "Could not add that option.") };
+  updateTag(catalogCacheTag());
   revalidatePath("/dashboard/catalog");
   revalidatePath("/dashboard/products");
   return { error: null };
@@ -298,6 +304,7 @@ export async function createOptionValue(groupId: string, name: string): Promise<
   if (!group) return { error: "That option does not belong to this store." };
   const { error } = await supabase.from("option_values").insert({ group_id: groupId, name: cleaned });
   if (error) return { error: catalogError(error, "Could not add that value.") };
+  updateTag(catalogCacheTag());
   revalidatePath("/dashboard/catalog");
   return { error: null };
 }
@@ -423,6 +430,7 @@ export async function updateBrandCopy(formData: FormData): Promise<Result> {
     p_transfer: String(formData.get("transferInstructions") ?? ""),
   });
   if (error) return { error: readable(error, "Could not save store notes.") };
+  updateTag(catalogCacheTag());
   revalidatePath("/");
   revalidatePath("/checkout");
   revalidatePath("/dashboard");

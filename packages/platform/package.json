@@ -21,6 +21,7 @@
     "./send-verification": "./src/send-verification.ts",
     "./account": "./src/account-screen.tsx",
     "./account-nav": "./src/account-nav.tsx",
+    "./use-header-session": "./src/use-header-session.ts",
     "./menu-search": "./src/menu-search.tsx",
     "./menu-dropdowns": "./src/menu-dropdowns.tsx",
     "./customer-auth": "./src/customer-auth.tsx",

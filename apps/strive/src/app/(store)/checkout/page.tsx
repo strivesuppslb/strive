@@ -3,6 +3,8 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { getBrand, getProducts, getSessionProfile } from "@/lib/data";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Checkout",
   description:

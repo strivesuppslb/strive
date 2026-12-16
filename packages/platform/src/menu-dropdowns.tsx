@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export type MenuLink = { href: string; label: string; imageUrl?: string | null };
@@ -66,12 +67,13 @@ export function MenuDropdowns({
             {isOpen ? (
               <div className="menu-dropdown-panel" data-align={alignRight ? "right" : "left"}>
                 {menu.items.map((item) => (
-                  <a key={item.href} href={item.href} onClick={() => setOpen(null)}>
+                  <Link key={item.href} href={item.href} onClick={() => setOpen(null)}>
                     {item.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.imageUrl} alt="" loading="lazy" decoding="async" />
                     ) : null}
                     <span>{item.label}</span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             ) : null}

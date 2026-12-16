@@ -1,6 +1,8 @@
 "use client";
 
 import { formatMoney } from "@repo/commerce";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { searchProducts, type MenuSearchProduct } from "./search";
@@ -29,6 +31,7 @@ export function MenuSearch({
   placeholder?: string;
   picks?: string[];
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -112,7 +115,10 @@ export function MenuSearch({
                     setActive((current) => Math.max(0, current - 1));
                   }
                   if (event.key === "Enter" && preview[active]) {
-                    window.location.assign(`/product/${preview[active].slug}`);
+                    event.preventDefault();
+                    setOpen(false);
+                    window.dispatchEvent(new Event("strive:navigation-start"));
+                    router.push(`/product/${preview[active].slug}`);
                   }
                 }}
               />
@@ -132,15 +138,17 @@ export function MenuSearch({
               <ul className="menu-search-results" id={listId} role="listbox">
                 {preview.map((product, index) => (
                   <li key={product.slug}>
-                    <a
+                    <Link
                       id={`${listId}-${product.slug}`}
                       role="option"
                       aria-selected={index === active}
                       data-active={index === active}
                       href={`/product/${product.slug}`}
                       onMouseEnter={() => setActive(index)}
+                      onClick={() => setOpen(false)}
                     >
                       {product.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <span className="menu-search-thumb" />
@@ -150,7 +158,7 @@ export function MenuSearch({
                         <em>{product.category}</em>
                       </span>
                       <b>{formatMoney(product.priceCents, currency)}</b>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

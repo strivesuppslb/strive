@@ -2,14 +2,13 @@ import { CartProvider } from "@/components/cart-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getBrand, getCatalogGroups, getProducts, getSessionProfile } from "@/lib/data";
+import { getBrand, getCatalogGroups, getProducts } from "@/lib/data";
 import type { ReactNode } from "react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function StoreLayout({ children }: { children: ReactNode }) {
-  const [profile, products, brand, groups] = await Promise.all([
-    getSessionProfile(),
+  const [products, brand, groups] = await Promise.all([
     getProducts(),
     getBrand(),
     getCatalogGroups(),
@@ -19,8 +18,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
     <CartProvider>
       <div className="store-shell">
         <SiteHeader
-          accountName={profile?.fullName ?? null}
-          isAdmin={Boolean(profile && profile.role === "admin" && profile.brandId === brand.id)}
+          brandId={brand.id}
           currency={brand.currency}
           products={products.map((product) => ({
             slug: product.slug,

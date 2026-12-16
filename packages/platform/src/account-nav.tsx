@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "./supabase/browser";
 import { useRouter } from "next/navigation";
@@ -42,9 +43,9 @@ export function AccountNav({ name, isAdmin = false }: { name: string | null; isA
 
   if (!name) {
     return (
-      <a href="/account" className="header-icon" aria-label="Account">
+      <Link href="/account" className="header-icon" aria-label="Account">
         <ProfileIcon />
-      </a>
+      </Link>
     );
   }
 
@@ -61,13 +62,13 @@ export function AccountNav({ name, isAdmin = false }: { name: string | null; isA
       </button>
       {open ? (
         <div className="account-menu-panel">
-          <a href="/account" onClick={() => setOpen(false)}>
+          <Link href="/account" onClick={() => setOpen(false)}>
             Profile
-          </a>
+          </Link>
           {isAdmin ? (
-            <a href="/dashboard" onClick={() => setOpen(false)}>
+            <Link href="/dashboard" onClick={() => setOpen(false)}>
               Dashboard
-            </a>
+            </Link>
           ) : null}
           <button
             type="button"

@@ -4,6 +4,8 @@ import { updateMyPassword } from "@repo/platform/actions/account";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Reset Password",
   description: "Reset your Strive Lebanon account password.",
