@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@repo/commerce", "@repo/dashboard", "@repo/platform"],
   serverExternalPackages: ["sharp"],
   experimental: {
+    turbopackFileSystemCacheForBuild: false,
     serverActions: {
       bodySizeLimit: "8mb",
     },
