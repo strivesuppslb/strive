@@ -95,10 +95,28 @@ function renderBrandedAuthEmail({
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark light" />
-  <meta name="supported-color-schemes" content="dark light" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="supported-color-schemes" content="dark" />
   <title>${escapeHtml(heading)} — ${escapeHtml(brand.name)}</title>
   <style>
+    :root {
+      color-scheme: dark;
+      supported-color-schemes: dark;
+    }
+    u + .body .bg-canvas { background-color: #09090b !important; background-image: linear-gradient(#09090b, #09090b) !important; }
+    u + .body .bg-card { background-color: #121214 !important; background-image: linear-gradient(#121214, #121214) !important; }
+    u + .body .btn-green { background-color: #7ce800 !important; background-image: linear-gradient(#7ce800, #7ce800) !important; color: #09090b !important; }
+    u + .body .btn-ink { color: #09090b !important; }
+    u + .body .txt-white { color: #ffffff !important; }
+    u + .body .txt-lime { color: #7ce800 !important; }
+    @media (prefers-color-scheme: dark) {
+      .bg-canvas { background-color: #09090b !important; background-image: linear-gradient(#09090b, #09090b) !important; }
+      .bg-card { background-color: #121214 !important; background-image: linear-gradient(#121214, #121214) !important; }
+      .btn-green { background-color: #7ce800 !important; background-image: linear-gradient(#7ce800, #7ce800) !important; color: #09090b !important; }
+      .btn-ink { color: #09090b !important; }
+      .txt-white { color: #ffffff !important; }
+      .txt-lime { color: #7ce800 !important; }
+    }
     @media only screen and (max-width: 560px) {
       .container { width: 100% !important; }
       .outer-pad { padding: 16px 12px 32px 12px !important; }
@@ -107,10 +125,10 @@ function renderBrandedAuthEmail({
     }
   </style>
 </head>
-<body style="margin:0;padding:0;background-color:#09090b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+<body class="body bg-canvas" style="margin:0;padding:0;background-color:#09090b;background-image:linear-gradient(#09090b,#09090b);color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
 
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="bg-canvas" style="background-color:#09090b;background-image:linear-gradient(#09090b,#09090b);">
     <tr>
       <td align="center" class="outer-pad" style="padding:36px 16px 48px 16px;">
         <table role="presentation" class="container" width="540" cellspacing="0" cellpadding="0" border="0" style="width:540px;max-width:540px;">
@@ -124,11 +142,11 @@ function renderBrandedAuthEmail({
                     <a href="${escapeHtml(baseUrl)}" style="text-decoration:none;">
                       <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                         <tr>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:7px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:12px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:17px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:bottom;padding-right:10px;"><div style="width:4px;height:22px;background-color:#7ce800;border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
-                          <td style="vertical-align:middle;font-size:21px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;line-height:1;">
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:7px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:12px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:3px;"><div style="width:4px;height:17px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td style="vertical-align:bottom;padding-right:10px;"><div style="width:4px;height:22px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);border-radius:1px;font-size:1px;line-height:1px;">&nbsp;</div></td>
+                          <td class="txt-white" style="vertical-align:middle;font-size:21px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;line-height:1;">
                             ${escapeHtml(brand.name)}
                           </td>
                         </tr>
@@ -136,7 +154,7 @@ function renderBrandedAuthEmail({
                     </a>
                   </td>
                   <td align="right" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:6px 11px;border-radius:999px;background-color:#18181b;border:1px solid #7ce800;color:#7ce800;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;line-height:1;">${escapeHtml(badge)}</span>
+                    <span class="txt-lime" style="display:inline-block;padding:6px 11px;border-radius:999px;background-color:#18181b;background-image:linear-gradient(#18181b,#18181b);border:1px solid #7ce800;color:#7ce800;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;line-height:1;">${escapeHtml(badge)}</span>
                   </td>
                 </tr>
               </table>
@@ -146,20 +164,20 @@ function renderBrandedAuthEmail({
           <!-- Main Card -->
           <tr>
             <td>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#121214;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="bg-card" style="background-color:#121214;background-image:linear-gradient(#121214,#121214);border:1px solid #27272a;border-radius:16px;overflow:hidden;">
                 <tr>
-                  <td style="height:4px;background-color:#7ce800;font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td style="height:4px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);font-size:1px;line-height:1px;">&nbsp;</td>
                 </tr>
                 <tr>
                   <td class="card-pad" style="padding:32px 30px 28px 30px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td style="font-size:13px;font-weight:700;color:#7ce800;letter-spacing:0.02em;padding-bottom:8px;">
+                        <td class="txt-lime" style="font-size:13px;font-weight:700;color:#7ce800;letter-spacing:0.02em;padding-bottom:8px;">
                           ${escapeHtml(greeting)}
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;color:#ffffff;padding-bottom:12px;">
+                        <td class="txt-white" style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;color:#ffffff;padding-bottom:12px;">
                           ${escapeHtml(heading)}
                         </td>
                       </tr>
@@ -170,9 +188,7 @@ function renderBrandedAuthEmail({
                       </tr>
                       <tr>
                         <td>
-                          <a class="cta-btn" href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#7ce800;color:#09090b;font-size:14px;font-weight:800;letter-spacing:0.03em;text-decoration:none;line-height:1;">
-                            ${escapeHtml(ctaLabel)} &rarr;
-                          </a>
+                          <a class="cta-btn btn-green" href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#7ce800;background-image:linear-gradient(#7ce800,#7ce800);color:#09090b;font-size:14px;font-weight:800;letter-spacing:0.03em;text-decoration:none;line-height:1;"><span class="btn-ink" style="color:#09090b;">${escapeHtml(ctaLabel)} &rarr;</span></a>
                         </td>
                       </tr>
                       ${noteBlock}
