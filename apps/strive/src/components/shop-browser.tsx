@@ -6,6 +6,94 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 type SortMode = "featured" | "price-asc" | "price-desc" | "name-asc";
 
+const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "name-asc", label: "Name: A–Z" },
+];
+
+function SortDropdown({
+  value,
+  isOpen,
+  onToggle,
+  onClose,
+  onChange,
+}: {
+  value: SortMode;
+  isOpen: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  onChange: (next: SortMode) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const current = SORT_OPTIONS.find((opt) => opt.value === value) ?? SORT_OPTIONS[0];
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        onClose();
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  return (
+    <div className="sf-dropdown" ref={containerRef} data-open={isOpen}>
+      <button
+        type="button"
+        className="sf-dropdown-trigger"
+        data-active={value !== "featured"}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        onClick={onToggle}
+      >
+        <span className="sf-dropdown-label">Sort</span>
+        <strong className="sf-dropdown-value">{current.label}</strong>
+        <ChevronIcon />
+      </button>
+
+      {isOpen ? (
+        <div className="sf-dropdown-panel" role="listbox" aria-label="Sort products">
+          <div className="sf-dropdown-list">
+            {SORT_OPTIONS.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  className="sf-dropdown-option"
+                  data-selected={isSelected}
+                  onClick={() => {
+                    onChange(option.value);
+                    onClose();
+                  }}
+                >
+                  <span className="sf-option-name">{option.label}</span>
+                  <span className="sf-option-right">
+                    {isSelected ? <CheckIcon /> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function SearchIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -465,20 +553,15 @@ export function ShopBrowser({
               );
             })}
 
-            <div className="sf-sort">
-              <span className="sf-sort-label">Sort</span>
-              <select
-                aria-label="Sort products"
-                value={sortBy}
-                onChange={(event) => setSortBy(event.target.value as SortMode)}
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="name-asc">Name: A–Z</option>
-              </select>
-              <ChevronIcon />
-            </div>
+            <SortDropdown
+              value={sortBy}
+              isOpen={openDropdown === "__sort__"}
+              onToggle={() =>
+                setOpenDropdown((current) => (current === "__sort__" ? null : "__sort__"))
+              }
+              onClose={() => setOpenDropdown(null)}
+              onChange={setSortBy}
+            />
           </div>
         </div>
 
