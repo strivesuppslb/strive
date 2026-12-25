@@ -258,7 +258,7 @@ export function OrderTable({
                         </>
                       ) : null}
                     </div>
-                    <div className="cms-muted">{order.email}</div>
+                    {order.email ? <div className="cms-muted">{order.email}</div> : null}
                     <div className="cms-muted">{order.phone}</div>
                   </td>
                   <td>

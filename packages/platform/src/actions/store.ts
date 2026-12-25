@@ -142,7 +142,7 @@ export async function placeOrder(input: {
 
 export async function placeGuestOrder(input: {
   fullName: string;
-  email: string;
+  email?: string;
   phone: string;
   city: string;
   address: string;
@@ -159,7 +159,7 @@ export async function placeGuestOrder(input: {
   const { data, error } = await supabase.rpc("place_guest_order", {
     p_brand_slug: brandSlug,
     p_customer_name: input.fullName,
-    p_customer_email: input.email,
+    p_customer_email: input.email?.trim() ?? "",
     p_phone: input.phone,
     p_city: input.city,
     p_address: input.address,

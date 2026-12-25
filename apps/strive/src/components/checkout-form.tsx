@@ -648,14 +648,13 @@ export function CheckoutForm({
                       />
                     </label>
                     <label>
-                      Email
+                      Email (optional)
                       <input
                         name="email"
                         type="email"
-                        required
                         maxLength={160}
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder="Optional — you@example.com"
                         value={guestEmail}
                         onChange={(event) => setGuestEmail(event.target.value)}
                       />
