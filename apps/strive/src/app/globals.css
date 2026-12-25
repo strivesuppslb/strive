@@ -4676,6 +4676,56 @@ button, input, textarea, select { font: inherit; }
   color: var(--lime);
 }
 
+.footer-group-toggle {
+  margin: 8px 0;
+}
+
+.footer-group-toggle > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
+  user-select: none;
+  transition: color 140ms ease;
+}
+
+.footer-group-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer-group-toggle > summary:hover,
+.footer-group-toggle[open] > summary {
+  color: var(--lime);
+}
+
+.footer-chevron {
+  flex: none;
+  transition: transform 160ms ease;
+}
+
+.footer-group-toggle[open] .footer-chevron {
+  transform: rotate(180deg);
+}
+
+.footer-group-links {
+  margin: 6px 0 10px;
+  padding: 2px 0 2px 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.footer-group-links a {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
 .site-footer a.footer-contact-link {
   display: inline-flex;
   align-items: center;

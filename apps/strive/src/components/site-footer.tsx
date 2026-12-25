@@ -25,16 +25,35 @@ export function SiteFooter({
             brands and delivered nationwide with cash on delivery or Wish transfer.
           </p>
         </div>
-        <div>
+        <div className="footer-shop">
           <span>Shop</span>
           <Link href="/shop">All products</Link>
-          {groups.flatMap((group) =>
-            group.terms.map((term) => (
-              <Link key={`${group.slug}-${term.slug}`} href={`/shop?${group.slug}=${term.slug}`}>
-                {term.name}
-              </Link>
-            )),
-          )}
+          {groups
+            .filter((group) => group.terms.length > 0)
+            .map((group) => (
+              <details key={group.slug} className="footer-group-toggle">
+                <summary>
+                  <span>{group.name}</span>
+                  <svg className="footer-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                    <path
+                      d="M2.5 4.5 6 8l3.5-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </summary>
+                <div className="footer-group-links">
+                  {group.terms.map((term) => (
+                    <Link key={`${group.slug}-${term.slug}`} href={`/shop?${group.slug}=${term.slug}`}>
+                      {term.name}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ))}
         </div>
         <div>
           <span>Account</span>
