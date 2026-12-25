@@ -242,10 +242,24 @@ export function ShopBrowser({
   const [sortBy, setSortBy] = useState<SortMode>("featured");
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
-  const nonEmptyGroups = useMemo(
-    () => groups.filter((group) => group.terms.length > 0),
-    [groups],
-  );
+  const nonEmptyGroups = useMemo(() => {
+    const usedTerms = new Set<string>();
+    for (const product of products) {
+      for (const term of product.terms ?? []) {
+        usedTerms.add(`${term.groupSlug}:${term.slug}`);
+      }
+    }
+    return groups
+      .map((group) => ({
+        ...group,
+        terms: group.terms.filter(
+          (term) =>
+            usedTerms.has(`${group.slug}:${term.slug}`) ||
+            initial[group.slug] === term.slug,
+        ),
+      }))
+      .filter((group) => group.terms.length > 0);
+  }, [groups, products, initial]);
 
   // Use Category (or first compact group <= 10 terms) as the quick horizontal pill bar;
   // render large groups like Brand (22 terms) as sleek searchable dropdowns.
@@ -406,11 +420,11 @@ export function ShopBrowser({
         ) : null}
 
         <div className="sf-toolbar">
-          <label className="sf-search">
-            <span className="sr-only">Search supplements</span>
+          <div className="sf-search">
             <SearchIcon />
             <input
               type="search"
+              aria-label="Search supplements"
               value={query}
               placeholder="Search products, flavors, brands…"
               onChange={(event) => setQuery(event.target.value)}
@@ -425,7 +439,7 @@ export function ShopBrowser({
                 <CloseIcon />
               </button>
             ) : null}
-          </label>
+          </div>
 
           <div className="sf-toolbar-controls">
             {dropdownGroups.map((group) => {
@@ -451,7 +465,7 @@ export function ShopBrowser({
               );
             })}
 
-            <label className="sf-sort">
+            <div className="sf-sort">
               <span className="sf-sort-label">Sort</span>
               <select
                 aria-label="Sort products"
@@ -464,7 +478,7 @@ export function ShopBrowser({
                 <option value="name-asc">Name: A–Z</option>
               </select>
               <ChevronIcon />
-            </label>
+            </div>
           </div>
         </div>
 

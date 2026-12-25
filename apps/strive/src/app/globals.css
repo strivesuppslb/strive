@@ -1951,15 +1951,26 @@ button, input, textarea, select { font: inherit; }
   flex: none;
 }
 
-.sf-search input {
+.shop-filter-shell .sf-search input {
   width: 100%;
   min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
   border: 0;
+  border-radius: 0;
   outline: 0;
+  box-shadow: none;
   background: transparent;
   color: var(--ink);
   font-size: 13.5px;
   font-weight: 500;
+}
+
+.shop-filter-shell .sf-search input:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
 
 .sf-search input::placeholder {
@@ -2098,14 +2109,25 @@ button, input, textarea, select { font: inherit; }
   background: var(--surface);
 }
 
-.sf-dropdown-search input {
+.shop-filter-shell .sf-dropdown-search input {
   width: 100%;
   min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
   border: 0;
+  border-radius: 0;
   outline: 0;
+  box-shadow: none;
   background: transparent;
   color: var(--ink);
   font-size: 13px;
+}
+
+.shop-filter-shell .sf-dropdown-search input:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
 
 .sf-dropdown-search input::-webkit-search-cancel-button {
@@ -2196,16 +2218,28 @@ button, input, textarea, select { font: inherit; }
   padding-right: 11px;
 }
 
-.sf-sort select {
+.shop-filter-shell .sf-sort select {
+  -webkit-appearance: none;
   appearance: none;
+  height: 100%;
+  width: auto;
+  margin: 0;
+  padding: 0 4px 0 0;
   border: 0;
+  border-radius: 0;
   outline: 0;
+  box-shadow: none;
   background: transparent;
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;
-  padding-right: 4px;
   cursor: pointer;
+}
+
+.shop-filter-shell .sf-sort select:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
 
 .sf-active-bar {
