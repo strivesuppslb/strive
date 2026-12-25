@@ -21,6 +21,7 @@ import {
   STORE_PHONE_DISPLAY,
   STORE_PHONE_HREF,
   STORE_WHATSAPP_HREF,
+  WISH_PHONE_DISPLAY,
 } from "@/lib/contact";
 import { productAltText } from "@/lib/seo";
 import Link from "next/link";
@@ -893,7 +894,7 @@ export function CheckoutForm({
                         <span className="pay-card-desc">
                           {value === "cash"
                             ? "Pay on delivery"
-                            : `Wish · ${STORE_PHONE_DISPLAY}`}
+                            : `Wish · ${WISH_PHONE_DISPLAY}`}
                         </span>
                       </label>
                     );

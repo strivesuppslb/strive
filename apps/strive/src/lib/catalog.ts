@@ -102,7 +102,7 @@ export const demoBrand: Brand = {
   tagline: "Fuel the next rep.",
   currency: "USD",
   transferInstructions:
-    "Send the order total by Wish transfer to +961 81 247 794, then send your order number and receipt on WhatsApp to +961 81 247 794. We pack the order once the transfer is confirmed. Cash is collected on delivery — this store does not take card payments.",
+    "Send the order total by Wish transfer to +961 81 325 770, then send your order number and receipt on WhatsApp to +961 81 247 794. We pack the order once the transfer is confirmed. Cash is collected on delivery — this store does not take card payments.",
 };
 
 export const demoProducts: Product[] = rows.map(

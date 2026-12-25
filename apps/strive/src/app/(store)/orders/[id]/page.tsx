@@ -2,8 +2,9 @@ import {
   STORE_INSTAGRAM_HANDLE,
   STORE_INSTAGRAM_URL,
   STORE_PHONE_DISPLAY,
-  STORE_PHONE_HREF,
   STORE_WHATSAPP_HREF,
+  WISH_PHONE_DISPLAY,
+  WISH_PHONE_HREF,
 } from "@/lib/contact";
 import { getBrand, getGuestOrder, getOrder, getSessionProfile } from "@/lib/data";
 import { formatMoney, formatOrderDateTime, paymentLabel, statusLabel } from "@repo/commerce";
@@ -86,8 +87,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div className="note wise-note order-guest-note">
           <p>
             <b>Wish transfer number:</b>{" "}
-            <a className="inline-contact-link" href={STORE_PHONE_HREF}>
-              {STORE_PHONE_DISPLAY}
+            <a className="inline-contact-link" href={WISH_PHONE_HREF}>
+              {WISH_PHONE_DISPLAY}
             </a>{" "}
             — send your order number (<b>#{order.id.slice(0, 8).toUpperCase()}</b>) and transfer receipt on WhatsApp
             so we can pack your order right away.
