@@ -60,6 +60,7 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
   const maxQty = Math.min(20, Math.max(1, product.stock));
 
   const [pickedChoices, setPickedChoices] = useState<Record<string, string> | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
   const productLines = items.filter((line) => line.productId === product.id);
 
   const choices: Record<string, string> = (() => {
@@ -95,6 +96,7 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
 
   function handleAdd() {
     if (soldOut || missing) return;
+    setLimitHit(false);
     addItem(
       {
         productId: product.id,
@@ -131,9 +133,10 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
                     type="radio"
                     name={group.group}
                     checked={choices[group.group] === value.name}
-                    onChange={() =>
-                      setPickedChoices({ ...choices, [group.group]: value.name })
-                    }
+                    onChange={() => {
+                      setLimitHit(false);
+                      setPickedChoices({ ...choices, [group.group]: value.name });
+                    }}
                   />
                   {value.name}
                   {value.priceCents != null ? <em>{formatMoney(value.priceCents, currency)}</em> : null}
@@ -158,7 +161,10 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
                 className="in-cart-btn"
                 data-remove={cartLine.quantity === 1}
                 aria-label={cartLine.quantity === 1 ? `Remove ${product.name} from cart` : "Decrease quantity"}
-                onClick={() => setQuantity(lineKey, cartLine.quantity - 1)}
+                onClick={() => {
+                  setLimitHit(false);
+                  setQuantity(lineKey, cartLine.quantity - 1);
+                }}
               >
                 {cartLine.quantity === 1 ? <TrashIcon /> : "−"}
               </button>
@@ -167,8 +173,14 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
                 className="in-cart-btn"
                 data-plus="true"
                 aria-label="Increase quantity"
-                disabled={cartLine.quantity >= maxQty}
-                onClick={() => setQuantity(lineKey, Math.min(maxQty, cartLine.quantity + 1))}
+                onClick={() => {
+                  if (cartLine.quantity >= maxQty) {
+                    setLimitHit(true);
+                    return;
+                  }
+                  setLimitHit(false);
+                  setQuantity(lineKey, Math.min(maxQty, cartLine.quantity + 1));
+                }}
               >
                 +
               </button>
@@ -183,7 +195,10 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
               <button
                 type="button"
                 className="in-cart-remove"
-                onClick={() => setQuantity(lineKey, 0)}
+                onClick={() => {
+                  setLimitHit(false);
+                  setQuantity(lineKey, 0);
+                }}
               >
                 Remove
               </button>
@@ -193,8 +208,8 @@ export function AddToCart({ product, currency }: { product: Product; currency: s
             </div>
           </div>
 
-          {cartLine.quantity >= maxQty ? (
-            <p className="in-cart-limit">Maximum available quantity ({maxQty}) in your bag.</p>
+          {limitHit && cartLine.quantity >= maxQty ? (
+            <p className="in-cart-limit">Maximum available quantity reached.</p>
           ) : null}
         </div>
       ) : (

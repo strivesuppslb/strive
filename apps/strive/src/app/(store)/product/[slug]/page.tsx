@@ -156,9 +156,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <p className="eyebrow">{product.category}</p>
           <h1>{product.name}</h1>
           <p className="lede">{product.description}</p>
-          <p className="stock-pill" data-out={product.stock < 1}>
-            {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
-          </p>
+          {product.stock < 1 ? (
+            <p className="stock-pill" data-out="true">
+              Out of stock
+            </p>
+          ) : null}
           <AddToCart product={product} currency={brand.currency} />
           <ul className="spec-list">
             <li>Fast delivery across Lebanon — cash on delivery or Wish transfer</li>

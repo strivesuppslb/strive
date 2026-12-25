@@ -19,7 +19,9 @@ export function CartView({
   const { items, count, totalCents, setQuantity, clear } = useCart();
   const productMap = new Map(products.map((product) => [product.id, product]));
   const inCartIds = new Set(items.map((item) => item.productId));
-  const suggestions = products.filter((product) => !inCartIds.has(product.id)).slice(0, 4);
+  const suggestions = products
+    .filter((product) => product.stock > 0 && !inCartIds.has(product.id))
+    .slice(0, 4);
 
   if (items.length === 0) {
     return (

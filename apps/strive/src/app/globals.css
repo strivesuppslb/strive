@@ -1415,6 +1415,16 @@ button, input, textarea, select { font: inherit; }
   color: var(--accent-ink);
 }
 
+.product-card[data-out="true"] .product-art img {
+  opacity: 0.72;
+}
+
+.product-meta span[data-out="true"],
+.product-card:hover .product-meta span[data-out="true"] {
+  background: #fee4e2;
+  color: var(--danger);
+}
+
 /* ---------- Featured Brand Banner ---------- */
 
 .brand-banner {
