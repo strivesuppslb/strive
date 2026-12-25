@@ -49,32 +49,6 @@ export function HomeHero() {
 
       {/* Centered foreground composition */}
       <div className="hero-inner">
-        {/* Top-center symbol logo only: the 4 slanted ascending stripes */}
-        <div className="hero-emblem" aria-hidden="true">
-          <span className="hero-emblem-orbit" />
-          <span className="hero-emblem-disc" />
-          <svg
-            className="hero-mark"
-            width="82"
-            height="58"
-            viewBox="0 0 88 64"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="heroStripeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#86f20a" />
-                <stop offset="100%" stopColor="#5bc800" />
-              </linearGradient>
-            </defs>
-            <g fill="url(#heroStripeGrad)" transform="skewX(-12)">
-              <rect className="hero-bar hero-bar-1" x="8" y="48" width="12" height="12" rx="1.8" />
-              <rect className="hero-bar hero-bar-2" x="26" y="32" width="12" height="28" rx="1.8" />
-              <rect className="hero-bar hero-bar-3" x="44" y="16" width="12" height="44" rx="1.8" />
-              <rect className="hero-bar hero-bar-4" x="62" y="2" width="14" height="58" rx="1.8" />
-            </g>
-          </svg>
-        </div>
-
         <p className="hero-kicker">
           <span className="hero-kicker-dot" aria-hidden="true" />
           Performance Nutrition · Lebanon
